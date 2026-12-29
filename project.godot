@@ -3,7 +3,7 @@ config_version=5
 
 [application]
 config/name="最后一局 · 青汐高中"
-run/main_scene="res://training.tscn"
+run/main_scene="res://game.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/use_custom_user_dir=true
 config/custom_user_dir_name="LastInning"

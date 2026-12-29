@@ -1,0 +1,30 @@
+[
+    {
+        "mirror":  0,
+        "games":  1000,
+        "ties":  1000,
+        "awayWins":  0,
+        "homeWins":  0,
+        "awayPctExcludingTies":  0,
+        "pitches":  32759,
+        "pa":  19057,
+        "pitchesPerPA":  1.719,
+        "foulPct":  0.56,
+        "chasePct":  44.32,
+        "failures":  0
+    },
+    {
+        "mirror":  1,
+        "games":  1000,
+        "ties":  1000,
+        "awayWins":  0,
+        "homeWins":  0,
+        "awayPctExcludingTies":  0,
+        "pitches":  34590,
+        "pa":  18933,
+        "pitchesPerPA":  1.827,
+        "foulPct":  0.47,
+        "chasePct":  43.79,
+        "failures":  0
+    }
+]

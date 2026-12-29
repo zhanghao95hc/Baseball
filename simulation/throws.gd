@@ -137,7 +137,7 @@ func rank(t: float) -> Dictionary:
 		var score: float = option.p*option.value
 		if certain and not option.certain:
 			score -= .5
-		if before.side==0 and option.certain:
+		if field.positions.P>10 and option.certain:
 			score += .10
 		if score>high or (score==high and option.margin>best.margin):
 			best = option

@@ -226,6 +226,10 @@ func _field() -> void:
 		draw_line(_screen(trail[i-1]),_screen(trail[i]),Color(1,.90,.53,i*.062),1+i*.36,true)
 	_track_hit()
 
+func _field_key(id: String) -> String:
+	return {"base1":key("D","→"),"base2":key("W","↑"),"base3":key("A","←"),
+		"base4":key("S","↓"),"advance":key("E","RB"),"return":key("Q","LB"),"all":key("R","Y")}[id]
+
 func _live_keys() -> void:
 	var flow := play.throws
 	if play.result.get("popup_possible",false):
@@ -244,11 +248,11 @@ func _live_keys() -> void:
 				note = "已选  "+s.players[m.id].name+"    "+("等接球" if runners.locked and m.origin else m.risk)
 				if m.queued:
 					note += "    已预选进垒"
-		_txt(p+Vector2(24,45),key("D / W / A / S","右 / 上 / 左 / 下")+"   选一、二、三垒跑者 / 击跑员",21)
+		_txt(p+Vector2(24,45)," / ".join([_field_key("base1"),_field_key("base2"),_field_key("base3"),_field_key("base4")])+"   选一、二、三垒跑者 / 击跑员",21)
 		for i in 3:
-			_btn(p+Vector2(466+158*i,10),147,51,["advance","return","all"][i],key(["E","Q","R"][i],["RB","LB","Y"][i])+["   进垒","   退回","   全选"][i],false,21,i==0)
+			_btn(p+Vector2(466+158*i,10),147,51,["advance","return","all"][i],_field_key(["advance","return","all"][i])+["   进垒","   退回","   全选"][i],false,21,i==0)
 		if runners.locked and play.runners.men.has(11) and play.runners.men[11].origin==3 and not play.runners.men[11].queued:
-			_tag(Vector2(mid,left.y+34),key("A 选风间，E 预选进垒","← 选风间，RB 预选进垒"),CLOUD,21)
+			_tag(Vector2(mid,left.y+34),_field_key("base3")+" 选风间，"+_field_key("advance")+" 预选进垒",CLOUD,21)
 	else:
 		var pick := flow.request if flow.request else flow.target
 		note = "推荐传"+BASE[flow.suggestion] if flow.suggestion else "观察跑者"
@@ -256,7 +260,7 @@ func _live_keys() -> void:
 			note = ("预选" if flow.request else "传向")+BASE[pick]+"    接应  "+s.players[play.field.cover[pick]].name
 		_txt(p+Vector2(27,44),"选择回传目标",23)
 		for i in 4:
-			_btn(p+Vector2(202+185*i,10),172,51,"base%d"%(i+1),key(["D","W","A","S"][i],["→","↑","←","↓"][i])+"    "+BASE[i+1],pick==i+1,21)
+			_btn(p+Vector2(202+185*i,10),172,51,"base%d"%(i+1),_field_key("base%d"%(i+1))+"    "+BASE[i+1],pick==i+1,21)
 	if play.result.caught:
 		note = "接杀    "+note
 	_tag(Vector2(mid,bottom-108),note,GOLD,21)

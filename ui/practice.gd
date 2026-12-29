@@ -47,6 +47,7 @@ func _draw() -> void:
 	if waiting and not game.pad:
 		_btn(Vector2(left.x,bottom-59),208,59,"review","F2    判例复核",false,21)
 		_btn(Vector2(left.x,bottom-128),208,59,"live","F3    末局攻防",false,21)
+		_btn(Vector2(left.x,bottom-197),208,59,"title","F4    回标题",false,21)
 	if d.resolved:
 		_result()
 	elif d.batting:
@@ -162,6 +163,9 @@ func _choices() -> void:
 func _bat_skill() -> float:
 	return 50.0
 
+func _assisted() -> bool:
+	return false
+
 func _guide() -> void:
 	_zone()
 	if d.batting:
@@ -176,9 +180,9 @@ func _guide() -> void:
 			_marker(_screen(point),GOLD,11)
 		if mode==Swing.TAKE:
 			_ellipse(center,axes*Swing.radii(Swing.POWER,_bat_skill())*.01,Color("fffce7b3"),1.5)
-		_ellipse(center,axes*Swing.radii(maxi(mode,1),_bat_skill())*.01,GOLD if mode==Swing.POWER else LIGHT,3.1)
+		_ellipse(center,axes*Swing.radii(maxi(mode,1),_bat_skill(),_assisted())*.01,GOLD if mode==Swing.POWER else LIGHT,3.1)
 		for sign_x in [-1,1]:
-			var offset := axes.x*.01*Swing.radii(maxi(mode,1),_bat_skill()).x
+			var offset := axes.x*.01*Swing.radii(maxi(mode,1),_bat_skill(),_assisted()).x
 			draw_line(center+Vector2(sign_x*(offset-7),0),center+Vector2(sign_x*(offset+12),0),CLOUD,3,true)
 		draw_circle(center,3,CLOUD,true,-1,true)
 	elif d.state != Drill.SELECT:
@@ -209,7 +213,7 @@ func _timing() -> void:
 	for mode in [Swing.NORMAL,Swing.POWER]:
 		var offset := -6.0 if mode==Swing.POWER else 6.0
 		var q := x+Vector2(scale_s*(d.pitch.contact_time-Swing.LEAD[mode]),offset)
-		var span: float = scale_s*Swing.WINDOW[mode]/1000
+		var span: float = scale_s*Swing.WINDOW[mode]/1000*(1.15 if _assisted() and mode==Swing.NORMAL else 1.0)
 		var color := GOLD if mode==Swing.POWER else LIGHT
 		draw_line(q-Vector2(span,0),q+Vector2(span,0),Color(color,.62),8,true)
 		draw_line(q-Vector2(0,5),q+Vector2(0,5),color,4,true)

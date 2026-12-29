@@ -10,9 +10,11 @@ var locked := true
 var message := ""
 var decision_at := -1.0
 var batter: int
+var first_occupied := false
 
 func _init(state) -> void:
 	batter = state.batter()
+	first_occupied = state.bases[0]!=0
 	var chain := true
 	for origin in 4:
 		var uid: int = batter if not origin else state.bases[origin-1]
@@ -21,7 +23,7 @@ func _init(state) -> void:
 			continue
 		men[uid] = {"id":uid,"origin":origin,"base":origin,"to":origin,"pos":BAG[origin],
 			"status":"on","away":false,"forced":chain,"queued":false,"hold":false,"wait":0.0,
-			"v":0.0,"top":R.speed(state.players[uid]),"steps":0.0,"risk":"等接球",
+			"v":0.0,"touch":-100.0,"top":R.speed(state.players[uid]),"steps":0.0,"risk":"等接球",
 			"face":Vector3(BAG[origin]).direction_to(BAG[origin+1])}
 
 func start() -> void:
@@ -71,7 +73,11 @@ func _turn(m: Dictionary, base: int, t: float) -> void:
 
 func _blocked(m: Dictionary) -> bool:
 	for lead in men.values():
-		if lead.status=="on" and lead.origin>m.origin and lead.base<=m.base+1 and not lead.forced:
+		if lead.status!="on" or lead.origin<=m.origin:
+			continue
+		# A forced runner vacates their CURRENT bag, but has priority on
+		# their next one. A faster trailing runner cannot take both.
+		if lead.base<m.base+1 or (lead.base==m.base+1 and not lead.forced):
 			return true
 	return false
 
@@ -137,6 +143,12 @@ func move(t: float, release_time: float, events: Array) -> void:
 		var v0: float = m.v
 		m.v = minf(m.top,m.v+D.DT*m.top/R.ACCEL)
 		var stride: float = (v0+m.v)*.5*D.DT
+		# On a long fly the batter can reach first before the lead runner
+		# has been forced off the bag. Do not record a touch the umpire
+		# must reject while the first-base runner is waiting to tag up.
+		if locked and m.origin==0 and d<stride+.15 and first_occupied:
+			m.v = 0.0
+			continue
 		m.pos = m.pos.move_toward(dest,stride)
 		m.steps += minf(d,stride)
 		if d<=stride:
@@ -144,6 +156,7 @@ func move(t: float, release_time: float, events: Array) -> void:
 			events.append(E.at(release_time+at,"arrive",uid,m.to,dest))
 			m.away = false
 			m.base = m.to
+			m.touch = t
 			m.forced = false
 			if m.base==4:
 				m.queued = false

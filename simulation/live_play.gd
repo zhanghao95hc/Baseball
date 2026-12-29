@@ -129,6 +129,14 @@ func step() -> void:
 		return
 	if runners.locked and (rolling or acquired):
 		_release()
+	if not runners.locked:
+		for event in events:
+			if event.type=="arrive" and event.target<4:
+				var m: Dictionary = runners.men[event.actor]
+				if m.status=="on" and not m.hold and not m.queued:
+					var lead := throws.eta(m.base+1,now,false)-Bases.eta(m,now)
+					if lead>=.45 and not runners._blocked(m):
+						runners.consider(m,lead,result.caught)
 	if not runners.locked and tick%6==0:
 		for m in runners.men.values():
 			if m.status=="on" and m.away and not m.forced and m.to>0:

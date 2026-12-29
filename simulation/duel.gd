@@ -10,6 +10,12 @@ const SLOTS := [0,3,4]
 const DEMOS := [[Swing.NORMAL,.040,.034],[Swing.POWER,-.017,-.065],[Swing.POWER,0.0,.022]]
 const FREE := 3
 var scenario := 0
+var repertoire := SLOTS.duplicate()
+var assist := false
+var horizontal := false
+var auto_field := false
+var allow_focus := true
+var observation_noise := .0011
 var match_state: State
 var ump: Referee
 var live: Live
@@ -65,7 +71,8 @@ func ready_pitch() -> void:
 	settled = -1.0
 	reading_ball = {}
 	prior = {}
-	focus.remaining = match_state.focus[1]
+	focus.remaining = match_state.focus[match_state.side]
+	live.throws.manual = not batting and not auto_field
 	predict = false
 	if scenario<FREE:
 		state = READY
@@ -113,8 +120,8 @@ func start(_retry := false) -> void:
 			elif state==SELECT:
 				select(kind)
 			return
-		var plan := brain.plan(match_state.balls,match_state.strikes,SLOTS,row.left,true,chooser)
-		kind = SLOTS.find(plan.kind)
+		var plan := brain.plan(match_state.balls,match_state.strikes,repertoire,row.left,pitcher_row.left,chooser)
+		kind = repertoire.find(plan.kind)
 		locked = plan.target
 		power = plan.power
 		reading = plan.reading
@@ -132,8 +139,8 @@ func throw_ball() -> void:
 	if not batting:
 		prior = brain.anticipate()
 	pitch = Pitch.new()
-	var stamina: float = match_state.stamina[0]/(70+.6*pitcher_row.endurance)
-	pitch.execute(origin,SLOTS[kind],locked,power,reading,rng.randi(),stamina,
+	var stamina: float = match_state.stamina[1-match_state.side]/(70+.6*pitcher_row.endurance)
+	pitch.execute(origin,repertoire[kind],locked,power,reading,rng.randi(),stamina,
 		pitcher_row.control,pitcher_row.spin,pitcher_row.left,pitcher_row.vmax)
 	_begin()
 
@@ -145,7 +152,7 @@ func _observe() -> void:
 	# the pitch, future samples, intended target, RNG or controls to the batter.
 	var visible := pitch.samples.slice(0,end)
 	for i in visible.size():
-		visible[i] += Vector3(sensor.randfn(0,.0011),sensor.randfn(0,.0011),sensor.randfn(0,.006))
+		visible[i] += Vector3(sensor.randfn(0,observation_noise),sensor.randfn(0,observation_noise),sensor.randfn(0,.006))
 	reading_ball = brain.read(visible,prior,row.left,sensor.randfn(0,1))
 	if reading_ball.is_empty():
 		return
@@ -157,8 +164,14 @@ func _observe() -> void:
 
 func _offer(action: int, at: float, point: Vector3) -> void:
 	swing = Swing.new()
+	if horizontal and batting and action!=Swing.BUNT:
+		point.x = lerpf(point.x,pitch.contact.x,.25)
 	swing.evaluate(action,at,point,pitch.contact_time,pitch.contact,pitch.incoming,
-		row.left,row.contact,row.power,row.eye)
+		row.left,row.contact,row.power,row.eye,assist and batting)
+
+func concentrate(down: bool) -> void:
+	if not down or allow_focus:
+		super(down)
 
 func attempt(action: int) -> void:
 	if paused or not batting or scenario!=FREE or state!=PLAY or resolved or t>=pitch.contact_time or swing.mode!=Swing.TAKE:
@@ -192,7 +205,7 @@ func advance(seconds: float) -> void:
 	if state!=PLAY:
 		super(seconds)
 		return
-	t += focus.advance(seconds,1.0)
+	t += focus.advance(seconds,SPEEDS[pace])
 	notice_left = maxf(0,notice_left-seconds)
 	if not resolved:
 		if not batting and scenario==FREE and reading_ball.is_empty():

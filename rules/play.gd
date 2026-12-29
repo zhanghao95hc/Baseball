@@ -150,6 +150,11 @@ func _event(e: Dictionary) -> void:
 			contact = true
 			ball.contact(before,action=="bunt",e.data)
 			runners.start_batter()
+			# C4: with two outs runners may go on contact. Reserve the
+			# forced destinations even if a long fly is still in the air.
+			# A foul restores the snapshot and a catch ends the half.
+			if before.outs==2:
+				runners.force_chain()
 	elif e.type=="leave":
 		runners.leave(e.actor,e.time)
 	elif not observed and e.type!="motion":

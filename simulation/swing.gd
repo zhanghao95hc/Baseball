@@ -19,20 +19,20 @@ var rpm := 0.0
 var in_time := false
 var on_target := false
 
-static func radii(action: int, skill := 50.0) -> Vector2:
-	return RADII[action] * (1+.004*(skill-50))
+static func radii(action: int, skill := 50.0, assisted := false) -> Vector2:
+	return RADII[action] * (1+.004*(skill-50)) * (1.2 if assisted and action==NORMAL else 1.0)
 
 func evaluate(action: int, timestamp: float, cursor: Vector3, t0: float, ball: Vector3,
-		speed: float, left := false, skill := 50.0, strength := 50.0, eye := 50.0) -> void:
+		speed: float, left := false, skill := 50.0, strength := 50.0, eye := 50.0, assisted := false) -> void:
 	mode = action
 	aim = cursor
 	pressed = timestamp
 	delta_ms = (timestamp + LEAD[action] - t0)*1000.0
 	diff = Vector2(ball.x-cursor.x,ball.y-cursor.y)*100.0
-	var offset := diff/radii(action,skill)
+	var offset := diff/radii(action,skill,assisted)
 	var r2 := offset.length_squared()
 	on_target = r2 <= 1.000001
-	var limit: float = WINDOW[action] + .28*(eye-50)
+	var limit: float = (WINDOW[action] + .28*(eye-50))*(1.15 if assisted and action==NORMAL else 1.0)
 	in_time = delta_ms <= .000001 if mode == BUNT else absf(delta_ms) <= limit+.000001
 	hit = on_target and in_time
 	if not hit:

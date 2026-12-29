@@ -6,17 +6,19 @@ const Defense = preload("res://simulation/fielding.gd")
 var rigs := {}
 var box: Node3D
 var active_hitter := 0
+var field_team := 0
+var full_game := false
 
 func _ready() -> void:
-	pitcher.team = 0
-	pitcher.jersey_number = "6"
-	pitcher.scale.x = -1
-	catcher.team = 0
-	catcher.jersey_number = "7"
-	hitter.team = 1
+	pitcher.team = field_team
+	pitcher.jersey_number = "6" if field_team==0 else "9"
+	pitcher.scale.x = -1 if field_team==0 else 1
+	catcher.team = field_team
+	catcher.jersey_number = "7" if field_team==0 else "3"
+	hitter.team = 1-field_team
 	hitter.jersey_number = "4"
 	super()
-	_readable(pitcher,true)
+	_readable(pitcher,field_team==0)
 	box = K.node(self,"BatterSide")
 	hitter.reparent(box,false)
 	bat.reparent(box,false)
@@ -29,7 +31,7 @@ func _player(uid: int, role: String) -> Player:
 	if not rigs.has(uid):
 		var rig := Player.new()
 		rig.name = "Field%d"%uid
-		rig.team = 1 if role=="Batter" else 0
+		rig.team = 1-field_team if role=="Batter" else field_team
 		rig.jersey_number = str(uid%10)
 		add_child(rig)
 		rig.make(role)
@@ -101,6 +103,12 @@ func _pose(rig: Player, m: Dictionary, play, runner: bool) -> void:
 	rig.position = point+Vector3.UP*F.elevation(point)
 	if face.length_squared()>.01:
 		rig.rotation.y = atan2(face.x,face.z)
+	if full_game and runner and m.to>=2 and not m.queued:
+		var remaining := point.distance_to(Defense.BAG[m.to])
+		var slide := 1-smoothstep(.25,2.5,remaining) if m.away and m.to>m.base else 1-smoothstep(.12,.46,t-m.touch)
+		if slide>0:
+			_slide(rig,m,slide)
+			return
 	var phase_run: float = TAU*m.steps/3.83
 	var cycle := sin(phase_run)*speed
 	var load := sin(PI*minf(pitch,1))
@@ -130,3 +138,44 @@ func _pose(rig: Player, m: Dictionary, play, runner: bool) -> void:
 			var shoulder := rig.body.transform*Vector3(.21,.395,0)
 			glove = glove.lerp(shoulder+(socket-shoulder).limit_length(.81),reach)
 		rig.glove(glove,-.3+.77*low+.5*float(tag),Vector3(.51,.81,.08))
+
+# Lead foot reaches the simulation anchor at the end of a feet-first slide.
+func _slide(rig: Player, m: Dictionary, amount: float) -> void:
+	rig.position = m.pos-m.face*(.98*amount)
+	rig.pose(Vector3(0,lerpf(.86,.18,amount),0),-.15*amount,.20-.92*amount,-.18*amount,.06)
+	for i in 2:
+		var side := 1 if i else -1
+		var foot := Vector3(side*.14,0,0).lerp(Vector3(.04 if i else -.29,.016,.80 if i else .23),amount)
+		rig.leg(i,foot,side*.13,Vector3(side*.45,.96,.64))
+		rig.legs[i][0].rotation.x = -amount*.53
+		rig.arm(i,Vector3(side*.32,1.07,.27).lerp(Vector3(.54*side,.82 if i else .16,-.39),amount),Vector3(.53*side,.30,-.54))
+
+# G2/G3. A read-only final reaction. Reuse the team's existing runners.
+func clear_for_result() -> void:
+	visible = false
+	for actor in [pitcher,catcher,box,ball]:
+		actor.visible = false
+	for actor in rigs.values():
+		actor.visible = false
+
+func salute(uid: int, side: int, seconds: float, tied: bool) -> void:
+	visible = true
+	var actor := _player(uid,"Batter")
+	actor.visible = true
+	var pulse := sin(seconds*4.2+side*.68)
+	var raise := .65+.35*pulse
+	var height := .845+.024*raise
+	actor.position = Vector3(side*.52,0,-1.7+side*.055)
+	actor.rotation.y = -side*(.97 if tied else .32)
+	actor.pose(Vector3(0,height,0),-.04*side,.09 if tied else -.05,-side*.25,
+		.1+.19*raise if tied else -.12+.05*raise,.035*side)
+	for i in 2:
+		var h := 1 if i else -1
+		actor.leg(i,Vector3(h*.21,0,h*side*.12),h*.24,Vector3(h*.26,.48,.72))
+		actor.legs[i][0].rotation.x = 0
+		var hand := Vector3(h*.29,.90+.02*pulse,.23)
+		if tied and h==-side:
+			hand = Vector3(h*.24,1.05+.04*pulse,.39)
+		elif not tied:
+			hand = Vector3(h*(.42+.065*raise),1.52+.34*raise,.17)
+		actor.arm(i,hand,Vector3(h*.64,1.19,-.28))

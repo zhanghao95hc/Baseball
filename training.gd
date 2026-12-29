@@ -153,7 +153,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 	elif ev is InputEventKey and not ev.echo:
 		pad = false
 		if ev.pressed:
-			command = {KEY_1:"s0",KEY_2:"s1",KEY_3:"s2",KEY_TAB:"change",KEY_F2:"review",KEY_F3:"live",
+			command = {KEY_1:"s0",KEY_2:"s1",KEY_3:"s2",KEY_TAB:"change",KEY_F2:"review",KEY_F3:"live",KEY_F4:"title",
 				KEY_ENTER:"enter",KEY_KP_ENTER:"enter",KEY_R:"retry",KEY_SPACE:"focus",
 				KEY_SHIFT:"bunt",KEY_ESCAPE:"pause",KEY_P:"pause",KEY_V:"pace",KEY_F:"predict",
 				KEY_G:"rhythm",KEY_Q:"stats",KEY_M:"mute",KEY_LEFT:"prev",KEY_RIGHT:"next"}.get(ev.keycode,"")
@@ -210,6 +210,7 @@ func act(command: String) -> void:
 		d.state = Drill.REVIEW
 	if d.ready():
 		match command:
+			"title": get_tree().change_scene_to_file.call_deferred("res://game.tscn")
 			"review": open_review()
 			"live": get_tree().change_scene_to_file.call_deferred("res://live.tscn")
 			"change","batter","pitcher":

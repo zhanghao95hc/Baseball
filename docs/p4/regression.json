@@ -1,0 +1,65 @@
+{
+  "engine": "4.7.1-stable (official)",
+  "p0": "P0 geometry OK",
+  "p1": {
+    "runtime": 91,
+    "failures": [],
+    "simulation": 56,
+    "timing": [
+      {
+        "H": 1,
+        "cap": 30,
+        "contact_credit": 1,
+        "landing": "(-5.111465, 0.0366, -66.1736)",
+        "observed_fps": 30.2785737702597,
+        "press_s": 0.283333333333333,
+        "quality": 0.987149999327198,
+        "score": [
+          1,
+          0
+        ]
+      },
+      {
+        "H": 1,
+        "cap": 60,
+        "contact_credit": 1,
+        "landing": "(-5.111465, 0.0366, -66.1736)",
+        "observed_fps": 60.0156823587381,
+        "press_s": 0.283333333333333,
+        "quality": 0.987149999327198,
+        "score": [
+          1,
+          0
+        ]
+      },
+      {
+        "H": 1,
+        "cap": 120,
+        "contact_credit": 1,
+        "landing": "(-5.111465, 0.0366, -66.1736)",
+        "observed_fps": 120.033270091167,
+        "press_s": 0.283333333333333,
+        "quality": 0.987149999327198,
+        "score": [
+          1,
+          0
+        ]
+      }
+    ]
+  },
+  "p2": "P2 22 cases / 461 checks / 0 failures",
+  "p2_series": "P2 SERIES {\"completed_pa\":26701,\"double_submissions\":6139,\"games\":1000,\"max_pitches\":157,\"pitches\":72511,\"runs\":3800,\"skipped_bottom\":318,\"ties\":180,\"walkoffs\":95} failures []",
+  "p2_viewer": "P2 VIEWER {\"branches\":22,\"checks\":71,\"engine\":\"4.7.1-stable (official)\",\"failures\":[],\"gpu\":\"NVIDIA GeForce RTX 4070 SUPER\",\"resolution\":[1920,1080]}",
+  "p3": "P3_SIMULATION checks=629 errors=[] stress={ \"catch\": 82, \"fair\": 136, \"foul\": 18, \"home_run\": 4 }",
+  "p3_runtime": "P3_RUNTIME checks=39 errors=[] renderer=NVIDIA GeForce RTX 4070 SUPER",
+  "p3_navigation": {
+    "average_fps": 120.04577530718,
+    "ball_in_view": 1002,
+    "engine": "4.7.1-stable (official)",
+    "errors": [],
+    "frames": 1490,
+    "gpu": "NVIDIA GeForce RTX 4070 SUPER",
+    "seconds": 12.411932,
+    "tag_up_delay": 0.10285487593005
+  }
+}
