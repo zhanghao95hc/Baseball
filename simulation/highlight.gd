@@ -3,6 +3,7 @@
 extends RefCounted
 const Duel = preload("res://simulation/duel.gd")
 var frames := []
+var board := []
 var events := []
 var pitch: Duel.Pitch
 var swing: Duel.Swing
@@ -25,7 +26,8 @@ var pending := []
 var windup := 0.
 var id := ""
 
-func _init(d: Duel) -> void:
+func _init(d: Duel=null) -> void:
+	if not d: return # A saved school clip supplies only the recorded samples.
 	pitch = d.pitch
 	row = d.row.duplicate()
 	pitcher = d.pitcher_row.duplicate()

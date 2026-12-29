@@ -39,10 +39,16 @@ func _player(uid: int, role: String) -> Player:
 	return rigs[uid]
 
 func present_play(game: Duel, age: float) -> void:
-	if active_hitter!=game.live.runners.batter:
+	var mirror := -1 if game.pitcher_row.left else 1
+	if signf(pitcher.scale.x)!=mirror:
+		pitcher.scale.x = mirror
+		_readable(pitcher,mirror<0)
+	pitcher.number_patch.text = str(game.pitcher_row.get("number",6 if not field_team else 9))
+	catcher.number_patch.text = str(game.live.field.men[game.live.field.positions.C].get("number",7 if not field_team else 3))
+	if active_hitter!=game.live.runners.batter or (box.scale.x<0)!=game.row.left:
 		active_hitter = game.live.runners.batter
 		box.scale = Vector3(-1 if game.row.left else 1,1,1)
-		hitter.number_patch.text = str(active_hitter%10)
+		hitter.number_patch.text = str(game.row.get("number",active_hitter%10))
 		_readable(hitter,game.row.left)
 	present(game,age)
 	var play := game.live
@@ -68,6 +74,7 @@ func present_play(game: Duel, age: float) -> void:
 
 func _pose(rig: Player, m: Dictionary, play, runner: bool) -> void:
 	rig.visible = true
+	rig.number_patch.text = str(m.get("number",m.id%10))
 	var t: float = play.now
 	var point: Vector3 = m.pos
 	var speed: float = m.v/m.top

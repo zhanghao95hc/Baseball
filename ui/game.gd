@@ -136,7 +136,7 @@ func _side_menu() -> void:
 		draw_string_outline(_font,title,"最后一局",HORIZONTAL_ALIGNMENT_LEFT,-1,125,3,PALE)
 		_txt(title,"最后一局",125,PALE)
 		_txt(left+Vector2(3,332),"L A S T    I N N I N G",27,SUN)
-		_list(left+Vector2(0,392),535,70,10,true)
+		_list(left+Vector2(0,380),535,64,8,true)
 		_panel(Rect2(Vector2(right.x-319,bottom-74),Vector2(319,74)),DARK)
 		_txt(Vector2(right.x-296,bottom-28),"青汐高中棒球场    /    晴",23,PALE)
 	else:
@@ -286,7 +286,7 @@ func _field_screen() -> void:
 	var batter := Vector2(left.x,bottom-102)
 	var pitcher := Vector2(right.x-353,bottom-102)
 	_panel(Rect2(batter,Vector2(336,102)),DARK)
-	_txt(batter+Vector2(20,40),"%d 棒    %s   ·   %s打"%[play.runners.batter%10,q.row.name,"左" if q.row.left else "右"],26)
+	_txt(batter+Vector2(20,40),"%d 棒    %s   ·   %s打"%[s.order[q.pitch_side].find(play.runners.batter)+1 if q.row.has("number") else play.runners.batter%10,q.row.name,"左" if q.row.left else "右"],26)
 	_txt(batter+Vector2(20,80),"集中   "+("关闭" if not q.allow_focus else "不限" if q.exercise else str(s.focus[q.pitch_side]))+"     "+key("Esc","Menu")+"   暂停",20,MINT)
 	var stamina: float = _pitch_values().stamina
 	_panel(Rect2(pitcher,Vector2(353,102)),DARK)
@@ -294,7 +294,7 @@ func _field_screen() -> void:
 		_txt(pitcher+Vector2(20,40),"发球机    ·    四缝线",25)
 		_txt(pitcher+Vector2(20,80),"%.1f km/h    出区自动重投"%(q.pitch.launch.length()*3.6),21,MINT)
 	else:
-		_txt(pitcher+Vector2(20,40),"%s   ·   %s投    %d 球"%[q.pitcher_row.name,"左" if q.pitcher_row.left else "右",s.pitch_count[1-q.pitch_side]],25)
+		_txt(pitcher+Vector2(20,40),"%s   ·   %s投    %d 球"%[q.pitcher_row.name,"左" if q.pitcher_row.left else "右",q.ump.book.people.get(s.fielder("P"),{}).get("P",0) if q.pitcher_row.has("school") else s.pitch_count[1-q.pitch_side]],25)
 		draw_line(pitcher+Vector2(21,75),pitcher+Vector2(201,75),MUTED,11)
 		draw_line(pitcher+Vector2(21,75),pitcher+Vector2(21+180*stamina,75),GOLD if stamina<.3 else MINT,11)
 		_txt(pitcher+Vector2(227,82),"体力 %.0f%%"%(stamina*100),20)
@@ -310,7 +310,7 @@ func _field_screen() -> void:
 		var p := Vector2(left.x if q.pitcher_row.left else right.x-386,left.y+267)
 		_panel(Rect2(p,Vector2(386,333)),DARK)
 		_txt(p+Vector2(24,48),"01    选择球种",26,GOLD)
-		for i in 3:
+		for i in mini(3,q.repertoire.size()):
 			var slot: int = q.repertoire[i]
 			var label := "%s    %s     %.0f km/h"%[key(str(i+1),["←","↑","→"][i]),Pitch.LABELS[slot],q.pitcher_row.vmax*Pitch.RATIOS[slot]]
 			_btn(p+Vector2(20,74+i*83),346,68,"slot"+str(i),label,i==q.kind,23)

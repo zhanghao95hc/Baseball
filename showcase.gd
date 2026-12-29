@@ -36,7 +36,7 @@ var stick_scrub := 0.
 func _ready() -> void:
 	super()
 	if not profile: return
-	var test_path := "res://.p5-captures/" if "--p5-qa" in OS.get_cmdline_user_args() else "res://.p4-captures/"
+	var test_path := "res://.p6a-captures/" if "--p6a-qa" in OS.get_cmdline_user_args() else "res://.p5-captures/" if "--p5-qa" in OS.get_cmdline_user_args() else "res://.p4-captures/"
 	if qa:
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(test_path))
 	records = Records.new(test_path+"showcase-%d.json"%Time.get_ticks_usec() if qa else "")
@@ -174,7 +174,7 @@ func choose(id: String) -> void:
 		_activate(id.trim_prefix("skill_"))
 		return
 	if page=="title" and id in ["challenges","derby"]:
-		opt.last = items().find(id)
+		opt.last = STORED_TITLES.find(id)
 		_save()
 		_menu(id)
 		return
@@ -289,14 +289,17 @@ func watch(automatic := false) -> void:
 	if not quick or quick.recorded.is_empty() or page=="replay": return
 	var moment: Dictionary = quick.recorded.back()
 	if page=="history": moment = quick.recorded[review_index]
-	elif page in ["box","details"]: moment = final_page.sample
+	elif page in ["box","details","club_report"]: moment = final_page.sample
 	if not moment.has("tape"): return
-	tape = moment.tape
+	_play_tape(moment.tape,automatic)
+
+func _play_tape(recording: Match.Tape, automatic := false) -> void:
+	tape = recording
 	ghost = tape.viewer()
 	clip_from = page
 	clip_left = deadline
 	clip_cursor = cursor
-	clip_team = int(not tape.pitcher.left)
+	clip_team = tape.pitcher.get("school",int(not tape.pitcher.left))
 	rate_index = 2
 	clip_start = tape.start
 	clip_end = tape.end

@@ -4,6 +4,7 @@ const NAMES := {"last":"最后一球","hero":"逆境英雄","guard":"绝对守�
 const HELP := {"last":"下一球误差圈缩小 25%","hero":"本打席击球范围扩大 12%","guard":"下一次守备起步提前 0.08 秒",
 	"ace":"三球内免除疲劳降速，仍消耗体力","summer":"本打席挥棒时机放宽 10 毫秒"}
 var enabled := false
+var awakenings := true
 var spent := [false,false]
 var active := ["",""]
 var remaining := [0,0]
@@ -12,7 +13,7 @@ var debut := false
 
 func options(s, side: int) -> Array:
 	var list := []
-	if not enabled or spent[side]:
+	if not enabled or not awakenings or spent[side]:
 		return list
 	var final: bool = s.inning>=s.innings
 	if s.side==side:
@@ -45,7 +46,7 @@ func pitching(s, power: float) -> Dictionary:
 		var owner: int = s.fielder("P")
 		if owner==19 and not s.bases.has(0):
 			fx.radius = .84
-		if owner==6 and power>.9:
+		if owner==6 and s.players[6].name=="黑崎" and power>.9:
 			fx.speed = 3.
 			fx.effort = 1.25
 		match active[1-s.side]:
@@ -71,7 +72,7 @@ func describe(s, memory: Array) -> String:
 	if s.fielder("P")==19 and not s.bases.has(0): tags.append("林川 · 满垒控球")
 	if s.batter()==14 and s.score[s.side]<s.score[1-s.side]: tags.append("夏野 · 逆风长打")
 	if s.batter()==24 and debut: tags.append("宫泽 · 板凳上的一棒")
-	if s.fielder("P")==6: tags.append("黑崎 · 力度超 90% 触发玻璃王牌")
+	if s.fielder("P")==6 and s.players[6].name=="黑崎": tags.append("黑崎 · 力度超 90% 触发玻璃王牌")
 	if s.fielder("CF")==11 and not wind_used: tags.append("风间 · 追风待命")
 	if 13 in s.order[s.side] and memory.size()>=2:
 		var count := 0

@@ -138,7 +138,7 @@ func _arrow(a: Vector2,b: Vector2,color: Color) -> void:
 func _chip(p: Vector2, uid: int, active: bool) -> void:
 	draw_circle(p,18,DARK,true,-1,true)
 	draw_circle(p,15,GOLD if active else CLOUD,true,-1,true)
-	_txt(p+Vector2(0,7),str(uid%10),20,DARK,true)
+	_txt(p+Vector2(0,7),str(s.players.get(uid,{}).get("number",uid%10)),20,DARK,true)
 
 func _pitch_ui() -> void:
 	var demo := duel.scenario<Duel.FREE

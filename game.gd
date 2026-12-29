@@ -3,6 +3,9 @@
 extends "res://live.gd"
 const Match = preload("res://simulation/showcase.gd")
 const Profile = preload("res://simulation/preferences.gd")
+# Keep the existing settings file indices independent of the visual order.
+const STORED_TITLES := ["quick","train","challenges","derby","settings","exit","club"]
+const TITLE_ITEMS := ["quick","train","challenges","derby","club","settings","exit"]
 const PAD_NAMES := {JOY_BUTTON_A:"A",JOY_BUTTON_B:"B",JOY_BUTTON_X:"X",JOY_BUTTON_Y:"Y",
 	JOY_BUTTON_DPAD_UP:"↑",JOY_BUTTON_DPAD_DOWN:"↓",JOY_BUTTON_DPAD_LEFT:"←",JOY_BUTTON_DPAD_RIGHT:"→",
 	JOY_BUTTON_LEFT_SHOULDER:"LB",JOY_BUTTON_RIGHT_SHOULDER:"RB",JOY_BUTTON_BACK:"View",JOY_BUTTON_LEFT_STICK:"LS",JOY_BUTTON_RIGHT_STICK:"RS"}
@@ -60,10 +63,11 @@ func _ready() -> void:
 		set_physics_process(false)
 		return
 	get_tree().auto_accept_quit = false
+	var p6a := "--p6a-qa" in args
 	var p5 := "--p5-qa" in args
-	qa = p5 or "--p4-qa" in args or "--p4-soak" in args
+	qa = p6a or p5 or "--p4-qa" in args or "--p4-soak" in args
 	testing = qa
-	profile = Profile.new("res://.p5-captures/profile.json" if p5 else "res://.p4-captures/p4-bench.json" if qa else "")
+	profile = Profile.new("res://.p6a-captures/profile.json" if p6a else "res://.p5-captures/profile.json" if p5 else "res://.p4-captures/p4-bench.json" if qa else "")
 	opt = profile.values if qa else profile.load_values()
 	if qa and not p5: opt.replays = false
 	pad = opt.input==1
@@ -87,11 +91,11 @@ func _ready() -> void:
 	other.visible = false
 	Input.joy_connection_changed.connect(_pad_changed)
 	_apply()
-	_menu("welcome" if opt.first else "title",0 if opt.first else opt.last)
+	_menu("welcome" if opt.first else "title",0 if opt.first else TITLE_ITEMS.find(STORED_TITLES[opt.last]))
 	if profile.warning!="":
 		tell(profile.warning)
 	if qa:
-		var probe: Node = load("res://tests/p5_runtime.gd" if p5 else "res://tests/p4_runtime.gd").new()
+		var probe: Node = load("res://tests/p6a_runtime.gd" if p6a else "res://tests/p5_runtime.gd" if p5 else "res://tests/p4_runtime.gd").new()
 		add_child(probe)
 		probe.call_deferred("run",self,"--p4-soak" in args)
 
@@ -146,7 +150,7 @@ func _menu(which: String, at := 0) -> void:
 func items() -> Array:
 	match page:
 		"welcome": return ["begin","skip","display","master","input","easy"]
-		"title": return ["quick","train","challenges","derby","settings","exit"]
+		"title": return TITLE_ITEMS
 		"setup": return ["school","side","easy","features","light","lineup","back"]
 		"card": return ["play","back"]
 		"training": return ["work","trainer","course","zone","speed","predict","rhythm","learn","lab","back"]
@@ -247,7 +251,7 @@ func choose(id: String) -> void:
 	if id.is_empty():
 		return
 	if page=="title" and id!="exit":
-		opt.last = items().find(id)
+		opt.last = STORED_TITLES.find(id)
 		_save()
 	match id:
 		"quick": _menu("setup")
@@ -364,7 +368,7 @@ func _title() -> void:
 	session = null
 	final_page = {}
 	mode_name = "match"
-	_menu("title",opt.last)
+	_menu("title",TITLE_ITEMS.find(STORED_TITLES[opt.last]))
 
 func _back() -> void:
 	match page:
@@ -420,8 +424,8 @@ func _enter_pitch() -> void:
 	trail.clear()
 	fx.played.clear()
 	for team in cards:
-		cards[team].visible = team==int(not quick.pitcher_row.left)
-	lineup = cards[int(not quick.pitcher_row.left)]
+		cards[team].visible = team==quick.pitcher_row.get("school",int(not quick.pitcher_row.left))
+	lineup = cards[quick.pitcher_row.get("school",int(not quick.pitcher_row.left))]
 	_menu("")
 	render_age(quick.t)
 

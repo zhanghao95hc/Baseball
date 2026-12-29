@@ -1,0 +1,238 @@
+## A career game runs the same Duel, LivePlay, scorebook and umpire as P5.
+## The calendar receives a detached receipt only after the last out / walkoff.
+extends "res://simulation/showcase.gd"
+const Clips = preload("res://career/clip_store.gd")
+const Year = preload("res://career/year.gd")
+const STEP := 1.0/120
+var season: Year
+var eligible := []
+var roles := []
+var unavailable := []
+var appearances := {}
+var rest := {}
+var next_defense := []
+var scheme := 0
+var human := true
+var reason := ""
+var reserved := false
+var pending_mode := -1
+var watch_id := 0
+var substitutions := []
+var new_plate := true
+
+func open(year: Year, options: Dictionary) -> void:
+	season = year
+	var d := year.d
+	eligible = year.eligible().duplicate()
+	roles = d.roles.duplicate()
+	scheme = d.mode
+	watch_id = d.focus_id
+	var settings := options.duplicate(true)
+	settings.features = true
+	talents.awakenings = false
+	setup(1,1,settings,d.seed+541*d.turn)
+	decide()
+
+func _new_state() -> void:
+	var d := season.d
+	var formal := season.official(d.turn)
+	match_state = State.new(season.season_id(),9 if formal else 3,formal)
+	var s := match_state
+	Roster.assign(s)
+	s.teams[0] = d.schedule[d.turn]
+	# P6a uses the E2 opponent template. Only Black Cape fields Kurosaki.
+	var report := season.scout_report(d.turn)
+	var rival: int = report.rival
+	if rival>0:
+		for i in 9:
+			var man: Dictionary = s.players[i+1]
+			man.name = ["原田","今井","新井","木村","高松","日向","直江","岸本","长谷"][(i+rival)%9]
+			for stat in ["contact","power","speed","field"]:
+				man[stat] = clampi(man[stat]+rival%9-4,1,99)
+	s.players[6].vmax = report.vmax
+	s.players[6].pitches = report.pitches
+	s.players[6].throw_left = report.left
+	for i in 9:
+		var other: Dictionary = s.players[i+1]
+		other.number = i+1
+		other.school = 0
+	# Replace the entire home side so retired players cannot leak into the game.
+	for uid in s.order[1]: s.players.erase(uid)
+	s.order[1] = d.order.duplicate()
+	for uid in eligible:
+		var base := season.player(uid)
+		s.players[uid] = Year.effective(base,base.main)
+		rest[uid] = Year.stamina(base)
+	_update_positions()
+	ump = Referee.new(s)
+	features = true
+	talents.enabled = true
+	assert(s.validation_error()=="")
+
+func _update_positions() -> void:
+	var s := match_state
+	for i in 9:
+		var uid: int = s.order[1][i]
+		s.players[uid] = Year.effective(season.player(uid),roles[i])
+		if roles[i]=="P": s.stamina[1] = rest[uid]
+
+func ready_pitch() -> void:
+	if match_state.side==0 and not next_defense.is_empty():
+		_replace(next_defense,roles)
+		next_defense = []
+	kind = 0
+	super()
+	for men in [live.field.men,live.runners.men]:
+		for uid in men: men[uid].number = match_state.players[uid].number
+	pitcher_row = pitcher_row.duplicate()
+	pitcher_row.left = pitcher_row.get("throw_left",pitcher_row.left)
+	origin.x = absf(origin.x)*(1 if pitcher_row.left else -1)
+	repertoire = pitcher_row.get("pitches",SLOTS if pitcher_row.left else LIN)
+	# The pre-release display must be fitted from the same hand as the pitch.
+	pitch.fixed(origin,repertoire[0])
+
+func select(slot: int) -> void:
+	if slot>=repertoire.size(): slot = 0
+	super(posmod(slot,repertoire.size()))
+
+func key_reason() -> String:
+	var s := match_state
+	if s.side==1 and s.inning>=s.innings and s.score[0]-s.score[1]<=1+3-s.bases.count(0): return "再见机会"
+	if s.inning>=7 and absi(s.score[0]-s.score[1])<=2: return "七局后分差不超过两分"
+	if s.bases[1] or s.bases[2]: return "得点圈有人"
+	if (s.side==1 and s.batter()==watch_id) or (s.side==0 and s.fielder("P")==watch_id):
+		return "指定球员  ·  "+s.players[watch_id].name
+	return ""
+
+func decide() -> void:
+	if not new_plate: return
+	if pending_mode>=0:
+		scheme = pending_mode
+		pending_mode = -1
+	reason = "已预约接管" if reserved else key_reason() if scheme==1 else ""
+	human = scheme==0 or reserved or reason!=""
+	reserved = false
+
+func next_pitch() -> void:
+	if match_state.finished or ruling.get("status")!="committed": return
+	new_plate = ruling.completed or match_state.side!=ruling.before.side
+	ready_pitch()
+	decide()
+
+func may_change() -> bool:
+	return not match_state.finished and state in [SELECT,AIM,READY] and not resolved
+
+func bench() -> Array:
+	var remaining := []
+	for uid in eligible:
+		if uid not in match_state.order[1] and uid not in unavailable: remaining.append(uid)
+	return remaining
+
+func can_replace(line: Array, positions: Array) -> String:
+	if not may_change(): return "请在下一球开投前换人"
+	var s := match_state
+	var options: Array = s.order[1]+bench()
+	for i in mini(line.size(),9):
+		if line[i] in s.order[1] and s.order[1][i]!=line[i]: return "比赛中不能改变原棒次"
+	var problem := season.valid_line(line,positions,options,s.side==0)
+	if problem!="": return problem
+	if s.side==1 and defense_for(line,positions).is_empty(): return "换边前将没有可用的适任投手或捕手"
+	return ""
+
+func defense_for(line: Array, positions: Array) -> Array:
+	var complete := line.duplicate()
+	for role in ["P","C"]:
+		var i := positions.find(role)
+		if i<0: return []
+		if Year.penalty(season.player(complete[i]),role)<18: continue
+		var substitute := 0
+		for uid in bench():
+			if uid not in complete and Year.penalty(season.player(uid),role)<18:
+				substitute = uid
+				break
+		if not substitute: return []
+		complete[i] = substitute
+	return complete
+
+func apply_changes(line: Array, positions: Array) -> String:
+	var problem := can_replace(line,positions)
+	if problem!="": return problem
+	var later := defense_for(line,positions)
+	next_defense = later if later!=line else []
+	_replace(line,positions)
+	ready_pitch()
+	if new_plate and reason!="已预约接管": decide()
+	return ""
+
+func _replace(line: Array, positions: Array) -> void:
+	var s := match_state
+	for i in 9:
+		var old: int = s.order[1][i]
+		var uid: int = line[i]
+		if old==uid: continue
+		unavailable.append(old)
+		var base: int = s.bases.find(old)
+		if base>=0: s.bases[base] = uid
+		if uid==24 and s.side==1 and i==s.cursor[1]: talents.debut = true
+		substitutions.append({"out":old,"in":uid,"slot":i+1,"after":s.version,"bag":base+1})
+	s.order[1] = line.duplicate()
+	roles = positions.duplicate()
+	_update_positions()
+
+func _begin() -> void:
+	for i in 9:
+		var uid: int = match_state.order[1][i]
+		if match_state.side==0:
+			if appearances.get(uid,"")!="P": appearances[uid] = roles[i]
+		elif not appearances.has(uid) and (match_state.batter()==uid or uid in match_state.bases):
+			appearances[uid] = "PH" if uid not in season.d.order else roles[i]
+	super()
+	# The ballpark may next render this pitch months after the game.
+	for side in 2:
+		var cells := PackedStringArray()
+		for j in 9:
+			var runs = match_state.lines[j][side] if j<match_state.lines.size() else null
+			cells.append("-" if runs==null else "×" if runs<0 else str(runs))
+		tape.board.append("%s      %s     %d   %d"%[match_state.teams[side],"   ".join(cells),match_state.score[side],ump.book.teams[side].H])
+
+func advance(seconds: float) -> void:
+	var version := match_state.version
+	super(seconds)
+	if match_state.version==version: return
+	if ruling.before.side==0: rest[ruling.before.pitcher] = match_state.stamina[1]
+	if not human: batting = player_side==pitch_side
+
+# This is the P4 AI-to-AI route. The controller can advance it in small
+# batches so pause and take-over requests are accepted during long games.
+func start_cpu() -> void:
+	if not may_change() or human: return
+	paused = false
+	auto_field = true
+	live.throws.manual = false
+	batting = true
+	start()
+	batting = false
+	prior = brain.anticipate()
+
+func cpu_batch(steps: int) -> void:
+	if state!=PLAY: start_cpu()
+	for i in steps:
+		if settled>=0 or paused or human: return
+		advance(STEP)
+
+func receipt() -> Dictionary:
+	var s := match_state
+	if not s.finished: return {}
+	var point := ump.book.turning_point()
+	var involved: Array = [point.batter,point.pitcher]+point.scorers
+	for out in point.outs: involved.append(out.id)
+	var tape_of_play: Tape = recorded[point.pitch-1].tape
+	for e in tape_of_play.events:
+		if e.actor and e.actor not in involved: involved.append(e.actor)
+	if not tape_of_play.swing.hit: involved.append(tape_of_play.positions.C)
+	var moment := {"game":s.game_id,"pitch":point.pitch,"inning":point.before.inning,"batter":point.batter_name,
+		"pitcher":point.pitcher_name,"call":point.call,"involved":involved,"runs":point.scorers.size()}
+	return {"id":s.game_id,"finished":true,"winner":s.winner,"score":s.score.duplicate(),
+		"lines":s.lines.duplicate(true),"hits":ump.book.teams[1].H,"strikeouts":ump.book.teams[1].K,
+		"total":s.version,"teams":ump.book.teams.duplicate(true),"people":ump.book.people.duplicate(true),
+		"appearances":appearances.duplicate(),"changes":substitutions.duplicate(true),"moment":moment,"clip":Clips.pack(tape_of_play)}

@@ -68,7 +68,7 @@ func _decode(file_name: String, set_serial := false) -> Dictionary:
 			return {}
 	if data.dead<0 or data.dead>50 or data.sensitivity<40 or data.sensitivity>200:
 		return {}
-	if data.size not in [0,1,2] or data.last not in range(6) or data.light not in range(4):
+	if data.size not in [0,1,2] or data.last not in range(7) or data.light not in range(4):
 		return {}
 	if set_serial:
 		serial = int(parsed.get("last",0))

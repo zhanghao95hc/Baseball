@@ -51,6 +51,9 @@ func write(packet: Dictionary, before: Dictionary, after: Dictionary, result: Di
 		"sac_bunt":result.sac_bunt,"sac_fly":result.sac_fly}
 	_entries.append(entry.duplicate(true))
 
+func latest() -> Dictionary:
+	return _entries.back().duplicate(true) if _entries.size() else {}
+
 func history(plate := 0, pitcher := 0) -> Array:
 	var rows := []
 	for entry in _entries:
