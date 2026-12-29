@@ -40,8 +40,8 @@ static func _scoreboard(p: Node3D) -> void:
 	K.box(sign,Vector3(0,15.1,0),Vector3(24,0.35,2),TEAL)
 	K.letters(sign,Vector3(0,13.15,0.71),"青 汐 高 中 棒 球 场",1.55,IVORY)
 	K.letters(sign,Vector3(0,10.6,0.71),"TEAM     1   2   3   4   5   6   7   8   9     R   H",0.95,"bfd1b1")
-	K.letters(sign,Vector3(0,8.7,0.71),"白岬      -   -   -   -   -   -   -   -   -     0   0",1.0,IVORY)
-	K.letters(sign,Vector3(0,6.9,0.71),"青汐      -   -   -   -   -   -   -   -   -     0   0",1.0,IVORY)
+	K.letters(sign,Vector3(0,8.7,0.71),"白岬      -   -   -   -   -   -   -   -   -     0   0",1.0,IVORY).name = "AwayLine"
+	K.letters(sign,Vector3(0,6.9,0.71),"青汐      -   -   -   -   -   -   -   -   -     0   0",1.0,IVORY).name = "HomeLine"
 	K.batch(sign)
 
 static func _stand(root: Node3D, pos: Vector3, yaw: float, width: int, rows: int, home: bool) -> void:

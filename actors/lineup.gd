@@ -7,9 +7,9 @@ const K = preload("res://art/kit.gd")
 const RELEASE_TICK := 144
 const RELEASE := 1.2
 const END_TICK := 336
-var pitcher := Player.new()
-var hitter := Player.new()
-var catcher := Player.new()
+@onready var pitcher := Player.new()
+@onready var hitter := Player.new()
+@onready var catcher := Player.new()
 var ball: Node3D
 var bat: Node3D
 var flight := BallPath.new()

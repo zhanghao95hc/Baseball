@@ -59,10 +59,10 @@ G2 的距离是构图起值。打者机位后移 0.28 米并降低 0.05 米，�
 
 ## 复测
 
-在仓库根目录用 PowerShell 运行以下命令。第一条测试几何和动作，第二条打开实际渲染窗口并保存图像与 JSON。图形测试通过后自动退出。输出位于本机 .p0-captures 目录，保留的验收截图不会被覆盖。
+P0 首次记录保留 4.6.3 环境数据。P1 已使用 4.7.1 回归通过，在仓库根目录用 PowerShell 运行以下命令。第一条测试几何和动作，第二条打开实际渲染窗口并保存图像与 JSON。图形测试通过后自动退出。输出位于本机 .p0-captures 目录，保留的验收截图不会被覆盖。
 
 ~~~powershell
-$engine = 'E:\Godot\Godot_v4.6.3-stable_win64_console.exe'
+$engine = 'E:\Godot_v471\Godot_v4.7.1-stable_win64_console.exe'
 & $engine --headless --path . -- --qa
 & $engine --path . --resolution 1920x1080 -- --qa
 ~~~

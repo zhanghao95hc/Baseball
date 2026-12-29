@@ -1,0 +1,11 @@
+{
+  "branches": 22,
+  "checks": 71,
+  "engine": "4.7.1-stable (official)",
+  "failures": [],
+  "gpu": "NVIDIA GeForce RTX 4070 SUPER",
+  "resolution": [
+    1920,
+    1080
+  ]
+}

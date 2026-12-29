@@ -1,0 +1,10 @@
+{
+  "checks": 39,
+  "device": "NVIDIA GeForce RTX 4070 SUPER",
+  "engine": "4.7.1-stable (official)",
+  "failures": [],
+  "resolution": [
+    1920,
+    1080
+  ]
+}

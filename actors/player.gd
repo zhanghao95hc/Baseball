@@ -9,6 +9,9 @@ const BROWN := "6a3929"
 const BOOT := "1c2b3c"
 const LIGHT := "fff6df"
 var role: String
+var jersey_number := ""
+var number_patch: Label3D
+var team := -1
 var jersey: String
 var trim: String
 var cap: String
@@ -23,7 +26,7 @@ var legs := []
 
 func make(kind: String) -> void:
 	role = kind
-	var visitor := role == "Batter"
+	var visitor := role == "Batter" if team<0 else team==0
 	jersey = "172e4a" if visitor else "f9f1d7"
 	trim = "ff8737" if visitor else "047b78"
 	cap = "102b48" if visitor else "065456"
@@ -37,7 +40,7 @@ func make(kind: String) -> void:
 	hand_socket = Marker3D.new()
 	hand_socket.name = "Fingertips"
 	add_child(hand_socket)
-	if not visitor:
+	if role!="Batter":
 		_glove()
 	K.batch(head)
 	K.batch(body)
@@ -55,8 +58,10 @@ func _torso(visitor: bool) -> void:
 	K.rod(body,Vector3(0,.44,0),Vector3(0,.595,0),.088,SKIN)
 	K.rod(body,Vector3(0,.463,0),Vector3(0,.5,0),.123,cap,.92,24)
 	var num := "7" if visitor else ("1" if role == "Pitcher" else "2")
+	if jersey_number!="":
+		num = jersey_number
 	var letter := LIGHT if visitor else cap
-	K.letters(body,Vector3(0,.285,-.159),num,.26,letter,PI)
+	number_patch = K.letters(body,Vector3(0,.285,-.159),num,.26,letter,PI)
 	K.letters(body,Vector3(0,.45,-.151),"H  A  K  U" if visitor else "Q I N G X I",.041,letter,PI)
 	if role != "Catcher":
 		K.letters(body,Vector3(0,.336,.166),"白 岬" if visitor else "青 汐",.091,letter)
@@ -89,7 +94,7 @@ func _face(visitor: bool) -> void:
 	K.oval(head,Vector3(0,.06,.147),Vector3(.179,.017,.151),trim,24).rotation.x = .045
 	K.oval(head,Vector3(0,.071,.14),Vector3(.178,.014,.149),cap,24).rotation.x = .042
 	K.letters(head,Vector3(0,.135,.179),"H" if visitor else "Q",.082,trim if visitor else LIGHT)
-	if visitor or role=="Catcher":
+	if role in ["Batter","Catcher"]:
 		for s in [-1,1]:
 			K.oval(head,Vector3(s*.157,.01,0),Vector3(.045,.119,.107),cap)
 			K.oval(head,Vector3(s*.198,0,.008),Vector3(.009,.042,.044),trim)

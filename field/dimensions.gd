@@ -18,8 +18,22 @@ const WALL := 3.20
 const MOUND_CENTER := Vector3(0, 0, RUBBER.z - 0.45)
 const MOUND_RADIUS := 2.75
 
+static func wall_radius(angle: float) -> float:
+	return 98.0 + 22.0 * cos(2.0 * angle)
+
 static func edge(angle: float) -> Vector3:
-	return Vector3(sin(angle), 0, -cos(angle)) * (98.0 + 22.0 * cos(2.0 * angle))
+	return Vector3(sin(angle), 0, -cos(angle)) * wall_radius(angle)
+
+static func soil(p: Vector3) -> bool:
+	var ground := Vector2(p.x, p.z)
+	if ground.distance_to(Vector2(0,-19)) > 28.5:
+		return false
+	if ground.length() < 4.15 or ground.distance_to(Vector2(0,MOUND_CENTER.z)) <= MOUND_RADIUS:
+		return true
+	for base in [FIRST, SECOND, THIRD]:
+		if ground.distance_to(Vector2(base.x,base.z)) <= 3.4:
+			return true
+	return absf(p.x)/17.0 + absf(p.z+CORNER)/16.8 >= 1.0
 
 static func elevation(p: Vector3) -> float:
 	var dist := Vector2(p.x, p.z - MOUND_CENTER.z).length()

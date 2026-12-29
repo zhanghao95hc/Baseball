@@ -3,5 +3,8 @@
 *.translation
 # Local run and QA captures
 /.p0-captures/
+/.p1-captures/
+/.p2-captures/
+/.p3-captures/
 /build/
 /export_credentials.cfg

@@ -1,0 +1,2733 @@
+{
+  "cases": [
+    {
+      "after": {
+        "balls": 0,
+        "bases": [
+          0,
+          0,
+          0
+        ],
+        "batter": 4,
+        "cursor": [
+          3,
+          3
+        ],
+        "elimination": false,
+        "finished": false,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R01-0",
+        "inning": 1,
+        "innings": 3,
+        "lines": [
+          [
+            0,
+            null
+          ]
+        ],
+        "outs": 0,
+        "pitch_count": [
+          0,
+          1
+        ],
+        "pitcher": 19,
+        "plate": 1,
+        "score": [
+          0,
+          0
+        ],
+        "side": 0,
+        "stamina": [
+          90.4,
+          108.8
+        ],
+        "strikes": 1,
+        "version": 1,
+        "winner": -1
+      },
+      "before": {
+        "balls": 0,
+        "bases": [
+          0,
+          0,
+          0
+        ],
+        "batter": 4,
+        "cursor": [
+          3,
+          3
+        ],
+        "elimination": false,
+        "finished": false,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R01-0",
+        "inning": 1,
+        "innings": 3,
+        "lines": [
+          [
+            0,
+            null
+          ]
+        ],
+        "outs": 0,
+        "pitch_count": [
+          0,
+          0
+        ],
+        "pitcher": 19,
+        "plate": 1,
+        "score": [
+          0,
+          0
+        ],
+        "side": 0,
+        "stamina": [
+          90.4,
+          110.8
+        ],
+        "strikes": 0,
+        "version": 0,
+        "winner": -1
+      },
+      "id": "R01.0",
+      "passed": true,
+      "pitches": [
+        {
+          "balls": 0,
+          "call": "called_strike",
+          "notes": [],
+          "outs": [],
+          "reason": "called_strike",
+          "scorers": [],
+          "strikes": 1
+        }
+      ]
+    },
+    {
+      "after": {
+        "balls": 1,
+        "bases": [
+          0,
+          0,
+          0
+        ],
+        "batter": 4,
+        "cursor": [
+          3,
+          3
+        ],
+        "elimination": false,
+        "finished": false,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R01-1",
+        "inning": 1,
+        "innings": 3,
+        "lines": [
+          [
+            0,
+            null
+          ]
+        ],
+        "outs": 0,
+        "pitch_count": [
+          0,
+          1
+        ],
+        "pitcher": 19,
+        "plate": 1,
+        "score": [
+          0,
+          0
+        ],
+        "side": 0,
+        "stamina": [
+          90.4,
+          108.8
+        ],
+        "strikes": 0,
+        "version": 1,
+        "winner": -1
+      },
+      "before": {
+        "balls": 0,
+        "bases": [
+          0,
+          0,
+          0
+        ],
+        "batter": 4,
+        "cursor": [
+          3,
+          3
+        ],
+        "elimination": false,
+        "finished": false,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R01-1",
+        "inning": 1,
+        "innings": 3,
+        "lines": [
+          [
+            0,
+            null
+          ]
+        ],
+        "outs": 0,
+        "pitch_count": [
+          0,
+          0
+        ],
+        "pitcher": 19,
+        "plate": 1,
+        "score": [
+          0,
+          0
+        ],
+        "side": 0,
+        "stamina": [
+          90.4,
+          110.8
+        ],
+        "strikes": 0,
+        "version": 0,
+        "winner": -1
+      },
+      "id": "R01.1",
+      "passed": true,
+      "pitches": [
+        {
+          "balls": 1,
+          "call": "ball",
+          "notes": [],
+          "outs": [],
+          "reason": "ball",
+          "scorers": [],
+          "strikes": 0
+        }
+      ]
+    },
+    {
+      "after": {
+        "balls": 0,
+        "bases": [
+          0,
+          0,
+          0
+        ],
+        "batter": 5,
+        "cursor": [
+          4,
+          3
+        ],
+        "elimination": false,
+        "finished": false,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R02-0",
+        "inning": 1,
+        "innings": 3,
+        "lines": [
+          [
+            0,
+            null
+          ]
+        ],
+        "outs": 1,
+        "pitch_count": [
+          0,
+          3
+        ],
+        "pitcher": 19,
+        "plate": 2,
+        "score": [
+          0,
+          0
+        ],
+        "side": 0,
+        "stamina": [
+          90.4,
+          104.8
+        ],
+        "strikes": 0,
+        "version": 3,
+        "winner": -1
+      },
+      "before": {
+        "balls": 0,
+        "bases": [
+          0,
+          0,
+          0
+        ],
+        "batter": 4,
+        "cursor": [
+          3,
+          3
+        ],
+        "elimination": false,
+        "finished": false,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R02-0",
+        "inning": 1,
+        "innings": 3,
+        "lines": [
+          [
+            0,
+            null
+          ]
+        ],
+        "outs": 0,
+        "pitch_count": [
+          0,
+          0
+        ],
+        "pitcher": 19,
+        "plate": 1,
+        "score": [
+          0,
+          0
+        ],
+        "side": 0,
+        "stamina": [
+          90.4,
+          110.8
+        ],
+        "strikes": 2,
+        "version": 0,
+        "winner": -1
+      },
+      "id": "R02.0",
+      "passed": true,
+      "pitches": [
+        {
+          "balls": 0,
+          "call": "foul",
+          "notes": [],
+          "outs": [],
+          "reason": "still_two",
+          "scorers": [],
+          "strikes": 2
+        },
+        {
+          "balls": 0,
+          "call": "foul",
+          "notes": [],
+          "outs": [],
+          "reason": "still_two",
+          "scorers": [],
+          "strikes": 2
+        },
+        {
+          "balls": 0,
+          "call": "strikeout",
+          "notes": [],
+          "outs": [
+            {
+              "id": 4,
+              "kind": "strikeout",
+              "time": 1.25
+            }
+          ],
+          "reason": "bunt_foul",
+          "scorers": [],
+          "strikes": 0
+        }
+      ]
+    },
+    {
+      "after": {
+        "balls": 0,
+        "bases": [
+          4,
+          2,
+          1
+        ],
+        "batter": 5,
+        "cursor": [
+          4,
+          3
+        ],
+        "elimination": false,
+        "finished": false,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R03-0",
+        "inning": 1,
+        "innings": 3,
+        "lines": [
+          [
+            0,
+            null
+          ]
+        ],
+        "outs": 0,
+        "pitch_count": [
+          0,
+          1
+        ],
+        "pitcher": 19,
+        "plate": 2,
+        "score": [
+          0,
+          0
+        ],
+        "side": 0,
+        "stamina": [
+          90.4,
+          108.8
+        ],
+        "strikes": 0,
+        "version": 1,
+        "winner": -1
+      },
+      "before": {
+        "balls": 3,
+        "bases": [
+          0,
+          2,
+          1
+        ],
+        "batter": 4,
+        "cursor": [
+          3,
+          3
+        ],
+        "elimination": false,
+        "finished": false,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R03-0",
+        "inning": 1,
+        "innings": 3,
+        "lines": [
+          [
+            0,
+            null
+          ]
+        ],
+        "outs": 0,
+        "pitch_count": [
+          0,
+          0
+        ],
+        "pitcher": 19,
+        "plate": 1,
+        "score": [
+          0,
+          0
+        ],
+        "side": 0,
+        "stamina": [
+          90.4,
+          110.8
+        ],
+        "strikes": 0,
+        "version": 0,
+        "winner": -1
+      },
+      "id": "R03.0",
+      "passed": true,
+      "pitches": [
+        {
+          "balls": 0,
+          "call": "walk",
+          "notes": [
+            {
+              "id": 4,
+              "kind": "safe",
+              "time": 0.44
+            }
+          ],
+          "outs": [],
+          "reason": "ball",
+          "scorers": [],
+          "strikes": 0
+        }
+      ]
+    },
+    {
+      "after": {
+        "balls": 0,
+        "bases": [
+          4,
+          3,
+          2
+        ],
+        "batter": 5,
+        "cursor": [
+          4,
+          3
+        ],
+        "elimination": false,
+        "finished": false,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R04-0",
+        "inning": 1,
+        "innings": 3,
+        "lines": [
+          [
+            1,
+            null
+          ]
+        ],
+        "outs": 0,
+        "pitch_count": [
+          0,
+          1
+        ],
+        "pitcher": 19,
+        "plate": 2,
+        "score": [
+          1,
+          0
+        ],
+        "side": 0,
+        "stamina": [
+          90.4,
+          108.8
+        ],
+        "strikes": 0,
+        "version": 1,
+        "winner": -1
+      },
+      "before": {
+        "balls": 3,
+        "bases": [
+          3,
+          2,
+          1
+        ],
+        "batter": 4,
+        "cursor": [
+          3,
+          3
+        ],
+        "elimination": false,
+        "finished": false,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R04-0",
+        "inning": 1,
+        "innings": 3,
+        "lines": [
+          [
+            0,
+            null
+          ]
+        ],
+        "outs": 0,
+        "pitch_count": [
+          0,
+          0
+        ],
+        "pitcher": 19,
+        "plate": 1,
+        "score": [
+          0,
+          0
+        ],
+        "side": 0,
+        "stamina": [
+          90.4,
+          110.8
+        ],
+        "strikes": 0,
+        "version": 0,
+        "winner": -1
+      },
+      "id": "R04.0",
+      "passed": true,
+      "pitches": [
+        {
+          "balls": 0,
+          "call": "walk",
+          "notes": [
+            {
+              "id": 2,
+              "kind": "safe",
+              "time": 0.44
+            },
+            {
+              "id": 3,
+              "kind": "safe",
+              "time": 0.44
+            },
+            {
+              "id": 4,
+              "kind": "safe",
+              "time": 0.44
+            }
+          ],
+          "outs": [],
+          "reason": "ball",
+          "scorers": [
+            1
+          ],
+          "strikes": 0
+        }
+      ]
+    },
+    {
+      "after": {
+        "balls": 0,
+        "bases": [
+          0,
+          0,
+          0
+        ],
+        "batter": 5,
+        "cursor": [
+          4,
+          3
+        ],
+        "elimination": false,
+        "finished": false,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R05-0",
+        "inning": 1,
+        "innings": 3,
+        "lines": [
+          [
+            0,
+            null
+          ]
+        ],
+        "outs": 2,
+        "pitch_count": [
+          0,
+          1
+        ],
+        "pitcher": 19,
+        "plate": 2,
+        "score": [
+          0,
+          0
+        ],
+        "side": 0,
+        "stamina": [
+          90.4,
+          108.8
+        ],
+        "strikes": 0,
+        "version": 1,
+        "winner": -1
+      },
+      "before": {
+        "balls": 0,
+        "bases": [
+          3,
+          0,
+          0
+        ],
+        "batter": 4,
+        "cursor": [
+          3,
+          3
+        ],
+        "elimination": false,
+        "finished": false,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R05-0",
+        "inning": 1,
+        "innings": 3,
+        "lines": [
+          [
+            0,
+            null
+          ]
+        ],
+        "outs": 0,
+        "pitch_count": [
+          0,
+          0
+        ],
+        "pitcher": 19,
+        "plate": 1,
+        "score": [
+          0,
+          0
+        ],
+        "side": 0,
+        "stamina": [
+          90.4,
+          110.8
+        ],
+        "strikes": 0,
+        "version": 0,
+        "winner": -1
+      },
+      "id": "R05.0",
+      "passed": true,
+      "pitches": [
+        {
+          "balls": 0,
+          "call": "fair",
+          "notes": [
+            {
+              "id": 0,
+              "kind": "no_force",
+              "time": 2.67
+            }
+          ],
+          "outs": [
+            {
+              "id": 4,
+              "kind": "before_first",
+              "time": 1.54
+            },
+            {
+              "id": 3,
+              "kind": "tag",
+              "time": 2.84
+            }
+          ],
+          "reason": "in_play",
+          "scorers": [],
+          "strikes": 0
+        }
+      ]
+    },
+    {
+      "after": {
+        "balls": 0,
+        "bases": [
+          0,
+          0,
+          0
+        ],
+        "batter": 14,
+        "cursor": [
+          4,
+          3
+        ],
+        "elimination": false,
+        "finished": false,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R06-0",
+        "inning": 1,
+        "innings": 3,
+        "lines": [
+          [
+            0,
+            0
+          ]
+        ],
+        "outs": 0,
+        "pitch_count": [
+          0,
+          1
+        ],
+        "pitcher": 6,
+        "plate": 2,
+        "score": [
+          0,
+          0
+        ],
+        "side": 1,
+        "stamina": [
+          90.4,
+          108.8
+        ],
+        "strikes": 0,
+        "version": 1,
+        "winner": -1
+      },
+      "before": {
+        "balls": 0,
+        "bases": [
+          3,
+          0,
+          1
+        ],
+        "batter": 4,
+        "cursor": [
+          3,
+          3
+        ],
+        "elimination": false,
+        "finished": false,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R06-0",
+        "inning": 1,
+        "innings": 3,
+        "lines": [
+          [
+            0,
+            null
+          ]
+        ],
+        "outs": 1,
+        "pitch_count": [
+          0,
+          0
+        ],
+        "pitcher": 19,
+        "plate": 1,
+        "score": [
+          0,
+          0
+        ],
+        "side": 0,
+        "stamina": [
+          90.4,
+          110.8
+        ],
+        "strikes": 0,
+        "version": 0,
+        "winner": -1
+      },
+      "id": "R06.0",
+      "passed": true,
+      "pitches": [
+        {
+          "balls": 0,
+          "call": "fair",
+          "notes": [],
+          "outs": [
+            {
+              "id": 3,
+              "kind": "force",
+              "time": 2.16
+            },
+            {
+              "id": 4,
+              "kind": "before_first",
+              "time": 3.67
+            }
+          ],
+          "reason": "before_first",
+          "scorers": [],
+          "strikes": 0
+        }
+      ]
+    },
+    {
+      "after": {
+        "balls": 0,
+        "bases": [
+          0,
+          0,
+          0
+        ],
+        "batter": 14,
+        "cursor": [
+          4,
+          3
+        ],
+        "elimination": false,
+        "finished": false,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R07-0",
+        "inning": 1,
+        "innings": 3,
+        "lines": [
+          [
+            1,
+            0
+          ]
+        ],
+        "outs": 0,
+        "pitch_count": [
+          0,
+          1
+        ],
+        "pitcher": 6,
+        "plate": 2,
+        "score": [
+          1,
+          0
+        ],
+        "side": 1,
+        "stamina": [
+          90.4,
+          108.8
+        ],
+        "strikes": 0,
+        "version": 1,
+        "winner": -1
+      },
+      "before": {
+        "balls": 0,
+        "bases": [
+          0,
+          2,
+          1
+        ],
+        "batter": 4,
+        "cursor": [
+          3,
+          3
+        ],
+        "elimination": false,
+        "finished": false,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R07-0",
+        "inning": 1,
+        "innings": 3,
+        "lines": [
+          [
+            0,
+            null
+          ]
+        ],
+        "outs": 2,
+        "pitch_count": [
+          0,
+          0
+        ],
+        "pitcher": 19,
+        "plate": 1,
+        "score": [
+          0,
+          0
+        ],
+        "side": 0,
+        "stamina": [
+          90.4,
+          110.8
+        ],
+        "strikes": 0,
+        "version": 0,
+        "winner": -1
+      },
+      "id": "R07.0",
+      "passed": true,
+      "pitches": [
+        {
+          "balls": 0,
+          "call": "fair",
+          "notes": [
+            {
+              "id": 4,
+              "kind": "safe",
+              "time": 3.93
+            }
+          ],
+          "outs": [
+            {
+              "id": 2,
+              "kind": "tag",
+              "time": 4.2
+            }
+          ],
+          "reason": "tag",
+          "scorers": [
+            1
+          ],
+          "strikes": 0
+        }
+      ]
+    },
+    {
+      "after": {
+        "balls": 0,
+        "bases": [
+          0,
+          0,
+          0
+        ],
+        "batter": 14,
+        "cursor": [
+          4,
+          3
+        ],
+        "elimination": false,
+        "finished": false,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R07-1",
+        "inning": 1,
+        "innings": 3,
+        "lines": [
+          [
+            0,
+            0
+          ]
+        ],
+        "outs": 0,
+        "pitch_count": [
+          0,
+          1
+        ],
+        "pitcher": 6,
+        "plate": 2,
+        "score": [
+          0,
+          0
+        ],
+        "side": 1,
+        "stamina": [
+          90.4,
+          108.8
+        ],
+        "strikes": 0,
+        "version": 1,
+        "winner": -1
+      },
+      "before": {
+        "balls": 0,
+        "bases": [
+          0,
+          2,
+          1
+        ],
+        "batter": 4,
+        "cursor": [
+          3,
+          3
+        ],
+        "elimination": false,
+        "finished": false,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R07-1",
+        "inning": 1,
+        "innings": 3,
+        "lines": [
+          [
+            0,
+            null
+          ]
+        ],
+        "outs": 2,
+        "pitch_count": [
+          0,
+          0
+        ],
+        "pitcher": 19,
+        "plate": 1,
+        "score": [
+          0,
+          0
+        ],
+        "side": 0,
+        "stamina": [
+          90.4,
+          110.8
+        ],
+        "strikes": 0,
+        "version": 0,
+        "winner": -1
+      },
+      "id": "R07.1",
+      "passed": true,
+      "pitches": [
+        {
+          "balls": 0,
+          "call": "fair",
+          "notes": [
+            {
+              "id": 4,
+              "kind": "safe",
+              "time": 3.93
+            }
+          ],
+          "outs": [
+            {
+              "id": 2,
+              "kind": "tag",
+              "time": 4.1
+            }
+          ],
+          "reason": "in_play",
+          "scorers": [],
+          "strikes": 0
+        }
+      ]
+    },
+    {
+      "after": {
+        "balls": 0,
+        "bases": [
+          0,
+          0,
+          0
+        ],
+        "batter": 14,
+        "cursor": [
+          4,
+          3
+        ],
+        "elimination": false,
+        "finished": false,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R07-2",
+        "inning": 1,
+        "innings": 3,
+        "lines": [
+          [
+            0,
+            0
+          ]
+        ],
+        "outs": 0,
+        "pitch_count": [
+          0,
+          1
+        ],
+        "pitcher": 6,
+        "plate": 2,
+        "score": [
+          0,
+          0
+        ],
+        "side": 1,
+        "stamina": [
+          90.4,
+          108.8
+        ],
+        "strikes": 0,
+        "version": 1,
+        "winner": -1
+      },
+      "before": {
+        "balls": 0,
+        "bases": [
+          0,
+          2,
+          1
+        ],
+        "batter": 4,
+        "cursor": [
+          3,
+          3
+        ],
+        "elimination": false,
+        "finished": false,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R07-2",
+        "inning": 1,
+        "innings": 3,
+        "lines": [
+          [
+            0,
+            null
+          ]
+        ],
+        "outs": 2,
+        "pitch_count": [
+          0,
+          0
+        ],
+        "pitcher": 19,
+        "plate": 1,
+        "score": [
+          0,
+          0
+        ],
+        "side": 0,
+        "stamina": [
+          90.4,
+          110.8
+        ],
+        "strikes": 0,
+        "version": 0,
+        "winner": -1
+      },
+      "id": "R07.2",
+      "passed": true,
+      "pitches": [
+        {
+          "balls": 0,
+          "call": "fair",
+          "notes": [
+            {
+              "id": 4,
+              "kind": "safe",
+              "time": 3.93
+            }
+          ],
+          "outs": [
+            {
+              "id": 2,
+              "kind": "tag",
+              "time": 4.1
+            }
+          ],
+          "reason": "tag",
+          "scorers": [],
+          "strikes": 0
+        }
+      ]
+    },
+    {
+      "after": {
+        "balls": 0,
+        "bases": [
+          0,
+          0,
+          0
+        ],
+        "batter": 5,
+        "cursor": [
+          4,
+          3
+        ],
+        "elimination": false,
+        "finished": false,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R08-0",
+        "inning": 1,
+        "innings": 3,
+        "lines": [
+          [
+            1,
+            null
+          ]
+        ],
+        "outs": 2,
+        "pitch_count": [
+          0,
+          1
+        ],
+        "pitcher": 19,
+        "plate": 2,
+        "score": [
+          1,
+          0
+        ],
+        "side": 0,
+        "stamina": [
+          90.4,
+          108.8
+        ],
+        "strikes": 0,
+        "version": 1,
+        "winner": -1
+      },
+      "before": {
+        "balls": 0,
+        "bases": [
+          0,
+          0,
+          1
+        ],
+        "batter": 4,
+        "cursor": [
+          3,
+          3
+        ],
+        "elimination": false,
+        "finished": false,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R08-0",
+        "inning": 1,
+        "innings": 3,
+        "lines": [
+          [
+            0,
+            null
+          ]
+        ],
+        "outs": 1,
+        "pitch_count": [
+          0,
+          0
+        ],
+        "pitcher": 19,
+        "plate": 1,
+        "score": [
+          0,
+          0
+        ],
+        "side": 0,
+        "stamina": [
+          90.4,
+          110.8
+        ],
+        "strikes": 0,
+        "version": 0,
+        "winner": -1
+      },
+      "id": "R08.0",
+      "passed": true,
+      "pitches": [
+        {
+          "balls": 0,
+          "call": "catch",
+          "notes": [],
+          "outs": [
+            {
+              "id": 4,
+              "kind": "catch",
+              "time": 3.28
+            }
+          ],
+          "reason": "caught_fair",
+          "scorers": [
+            1
+          ],
+          "strikes": 0
+        }
+      ]
+    },
+    {
+      "after": {
+        "balls": 0,
+        "bases": [
+          0,
+          0,
+          0
+        ],
+        "batter": 4,
+        "cursor": [
+          3,
+          3
+        ],
+        "elimination": false,
+        "finished": false,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R09-0",
+        "inning": 1,
+        "innings": 3,
+        "lines": [
+          [
+            0,
+            null
+          ]
+        ],
+        "outs": 0,
+        "pitch_count": [
+          0,
+          1
+        ],
+        "pitcher": 19,
+        "plate": 1,
+        "score": [
+          0,
+          0
+        ],
+        "side": 0,
+        "stamina": [
+          90.4,
+          108.8
+        ],
+        "strikes": 1,
+        "version": 1,
+        "winner": -1
+      },
+      "before": {
+        "balls": 0,
+        "bases": [
+          0,
+          0,
+          0
+        ],
+        "batter": 4,
+        "cursor": [
+          3,
+          3
+        ],
+        "elimination": false,
+        "finished": false,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R09-0",
+        "inning": 1,
+        "innings": 3,
+        "lines": [
+          [
+            0,
+            null
+          ]
+        ],
+        "outs": 0,
+        "pitch_count": [
+          0,
+          0
+        ],
+        "pitcher": 19,
+        "plate": 1,
+        "score": [
+          0,
+          0
+        ],
+        "side": 0,
+        "stamina": [
+          90.4,
+          110.8
+        ],
+        "strikes": 0,
+        "version": 0,
+        "winner": -1
+      },
+      "id": "R09.0",
+      "passed": true,
+      "pitches": [
+        {
+          "balls": 0,
+          "call": "foul",
+          "notes": [],
+          "outs": [],
+          "reason": "foul",
+          "scorers": [],
+          "strikes": 1
+        }
+      ]
+    },
+    {
+      "after": {
+        "balls": 0,
+        "bases": [
+          4,
+          0,
+          0
+        ],
+        "batter": 5,
+        "cursor": [
+          4,
+          3
+        ],
+        "elimination": false,
+        "finished": false,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R09-1",
+        "inning": 1,
+        "innings": 3,
+        "lines": [
+          [
+            0,
+            null
+          ]
+        ],
+        "outs": 0,
+        "pitch_count": [
+          0,
+          1
+        ],
+        "pitcher": 19,
+        "plate": 2,
+        "score": [
+          0,
+          0
+        ],
+        "side": 0,
+        "stamina": [
+          90.4,
+          108.8
+        ],
+        "strikes": 0,
+        "version": 1,
+        "winner": -1
+      },
+      "before": {
+        "balls": 0,
+        "bases": [
+          0,
+          0,
+          0
+        ],
+        "batter": 4,
+        "cursor": [
+          3,
+          3
+        ],
+        "elimination": false,
+        "finished": false,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R09-1",
+        "inning": 1,
+        "innings": 3,
+        "lines": [
+          [
+            0,
+            null
+          ]
+        ],
+        "outs": 0,
+        "pitch_count": [
+          0,
+          0
+        ],
+        "pitcher": 19,
+        "plate": 1,
+        "score": [
+          0,
+          0
+        ],
+        "side": 0,
+        "stamina": [
+          90.4,
+          110.8
+        ],
+        "strikes": 0,
+        "version": 0,
+        "winner": -1
+      },
+      "id": "R09.1",
+      "passed": true,
+      "pitches": [
+        {
+          "balls": 0,
+          "call": "fair",
+          "notes": [
+            {
+              "id": 4,
+              "kind": "safe",
+              "time": 3.8
+            }
+          ],
+          "outs": [],
+          "reason": "in_play",
+          "scorers": [],
+          "strikes": 0
+        }
+      ]
+    },
+    {
+      "after": {
+        "balls": 0,
+        "bases": [
+          3,
+          2,
+          0
+        ],
+        "batter": 5,
+        "cursor": [
+          4,
+          3
+        ],
+        "elimination": false,
+        "finished": false,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R10-0",
+        "inning": 1,
+        "innings": 3,
+        "lines": [
+          [
+            0,
+            null
+          ]
+        ],
+        "outs": 1,
+        "pitch_count": [
+          0,
+          1
+        ],
+        "pitcher": 19,
+        "plate": 2,
+        "score": [
+          0,
+          0
+        ],
+        "side": 0,
+        "stamina": [
+          90.4,
+          108.8
+        ],
+        "strikes": 0,
+        "version": 1,
+        "winner": -1
+      },
+      "before": {
+        "balls": 0,
+        "bases": [
+          3,
+          2,
+          0
+        ],
+        "batter": 4,
+        "cursor": [
+          3,
+          3
+        ],
+        "elimination": false,
+        "finished": false,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R10-0",
+        "inning": 1,
+        "innings": 3,
+        "lines": [
+          [
+            0,
+            null
+          ]
+        ],
+        "outs": 0,
+        "pitch_count": [
+          0,
+          0
+        ],
+        "pitcher": 19,
+        "plate": 1,
+        "score": [
+          0,
+          0
+        ],
+        "side": 0,
+        "stamina": [
+          90.4,
+          110.8
+        ],
+        "strikes": 0,
+        "version": 0,
+        "winner": -1
+      },
+      "id": "R10.0",
+      "passed": true,
+      "pitches": [
+        {
+          "balls": 0,
+          "call": "infield_fly",
+          "notes": [],
+          "outs": [
+            {
+              "id": 4,
+              "kind": "popup",
+              "time": 3.1
+            }
+          ],
+          "reason": "infield_fly",
+          "scorers": [],
+          "strikes": 0
+        }
+      ]
+    },
+    {
+      "after": {
+        "balls": 0,
+        "bases": [
+          3,
+          2,
+          0
+        ],
+        "batter": 5,
+        "cursor": [
+          4,
+          3
+        ],
+        "elimination": false,
+        "finished": false,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R10-1",
+        "inning": 1,
+        "innings": 3,
+        "lines": [
+          [
+            0,
+            null
+          ]
+        ],
+        "outs": 1,
+        "pitch_count": [
+          0,
+          1
+        ],
+        "pitcher": 19,
+        "plate": 2,
+        "score": [
+          0,
+          0
+        ],
+        "side": 0,
+        "stamina": [
+          90.4,
+          108.8
+        ],
+        "strikes": 0,
+        "version": 1,
+        "winner": -1
+      },
+      "before": {
+        "balls": 0,
+        "bases": [
+          3,
+          2,
+          0
+        ],
+        "batter": 4,
+        "cursor": [
+          3,
+          3
+        ],
+        "elimination": false,
+        "finished": false,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R10-1",
+        "inning": 1,
+        "innings": 3,
+        "lines": [
+          [
+            0,
+            null
+          ]
+        ],
+        "outs": 0,
+        "pitch_count": [
+          0,
+          0
+        ],
+        "pitcher": 19,
+        "plate": 1,
+        "score": [
+          0,
+          0
+        ],
+        "side": 0,
+        "stamina": [
+          90.4,
+          110.8
+        ],
+        "strikes": 0,
+        "version": 0,
+        "winner": -1
+      },
+      "id": "R10.1",
+      "passed": true,
+      "pitches": [
+        {
+          "balls": 0,
+          "call": "catch",
+          "notes": [],
+          "outs": [
+            {
+              "id": 4,
+              "kind": "catch",
+              "time": 3.1
+            }
+          ],
+          "reason": "caught_fair",
+          "scorers": [],
+          "strikes": 0
+        }
+      ]
+    },
+    {
+      "after": {
+        "balls": 0,
+        "bases": [
+          0,
+          0,
+          0
+        ],
+        "batter": 5,
+        "cursor": [
+          4,
+          3
+        ],
+        "elimination": false,
+        "finished": true,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R11-0",
+        "inning": 3,
+        "innings": 3,
+        "lines": [
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            -1
+          ]
+        ],
+        "outs": 3,
+        "pitch_count": [
+          0,
+          1
+        ],
+        "pitcher": 19,
+        "plate": 2,
+        "score": [
+          1,
+          2
+        ],
+        "side": 0,
+        "stamina": [
+          90.4,
+          108.8
+        ],
+        "strikes": 0,
+        "version": 1,
+        "winner": 1
+      },
+      "before": {
+        "balls": 0,
+        "bases": [
+          0,
+          0,
+          0
+        ],
+        "batter": 4,
+        "cursor": [
+          3,
+          3
+        ],
+        "elimination": false,
+        "finished": false,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R11-0",
+        "inning": 3,
+        "innings": 3,
+        "lines": [
+          [
+            1,
+            2
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            null
+          ]
+        ],
+        "outs": 2,
+        "pitch_count": [
+          0,
+          0
+        ],
+        "pitcher": 19,
+        "plate": 1,
+        "score": [
+          1,
+          2
+        ],
+        "side": 0,
+        "stamina": [
+          90.4,
+          110.8
+        ],
+        "strikes": 2,
+        "version": 0,
+        "winner": -1
+      },
+      "id": "R11.0",
+      "passed": true,
+      "pitches": [
+        {
+          "balls": 0,
+          "call": "strikeout",
+          "notes": [],
+          "outs": [
+            {
+              "id": 4,
+              "kind": "strikeout",
+              "time": 0.44
+            }
+          ],
+          "reason": "called_strike",
+          "scorers": [],
+          "strikes": 0
+        }
+      ]
+    },
+    {
+      "after": {
+        "balls": 0,
+        "bases": [
+          14,
+          13,
+          12
+        ],
+        "batter": 15,
+        "cursor": [
+          3,
+          4
+        ],
+        "elimination": false,
+        "finished": true,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R12-0",
+        "inning": 3,
+        "innings": 3,
+        "lines": [
+          [
+            2,
+            2
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "outs": 2,
+        "pitch_count": [
+          1,
+          0
+        ],
+        "pitcher": 6,
+        "plate": 2,
+        "score": [
+          2,
+          3
+        ],
+        "side": 1,
+        "stamina": [
+          88.4,
+          110.8
+        ],
+        "strikes": 0,
+        "version": 1,
+        "winner": 1
+      },
+      "before": {
+        "balls": 3,
+        "bases": [
+          13,
+          12,
+          11
+        ],
+        "batter": 14,
+        "cursor": [
+          3,
+          3
+        ],
+        "elimination": false,
+        "finished": false,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R12-0",
+        "inning": 3,
+        "innings": 3,
+        "lines": [
+          [
+            2,
+            2
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "outs": 2,
+        "pitch_count": [
+          0,
+          0
+        ],
+        "pitcher": 6,
+        "plate": 1,
+        "score": [
+          2,
+          2
+        ],
+        "side": 1,
+        "stamina": [
+          90.4,
+          110.8
+        ],
+        "strikes": 0,
+        "version": 0,
+        "winner": -1
+      },
+      "id": "R12.0",
+      "passed": true,
+      "pitches": [
+        {
+          "balls": 0,
+          "call": "walk",
+          "notes": [
+            {
+              "id": 12,
+              "kind": "safe",
+              "time": 0.44
+            },
+            {
+              "id": 13,
+              "kind": "safe",
+              "time": 0.44
+            },
+            {
+              "id": 14,
+              "kind": "safe",
+              "time": 0.44
+            }
+          ],
+          "outs": [],
+          "reason": "ball",
+          "scorers": [
+            11
+          ],
+          "strikes": 0
+        }
+      ]
+    },
+    {
+      "after": {
+        "balls": 0,
+        "bases": [
+          0,
+          0,
+          0
+        ],
+        "batter": 15,
+        "cursor": [
+          3,
+          4
+        ],
+        "elimination": false,
+        "finished": true,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R12-1",
+        "inning": 3,
+        "innings": 3,
+        "lines": [
+          [
+            2,
+            2
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            4
+          ]
+        ],
+        "outs": 2,
+        "pitch_count": [
+          1,
+          0
+        ],
+        "pitcher": 6,
+        "plate": 2,
+        "score": [
+          2,
+          6
+        ],
+        "side": 1,
+        "stamina": [
+          88.4,
+          110.8
+        ],
+        "strikes": 0,
+        "version": 1,
+        "winner": 1
+      },
+      "before": {
+        "balls": 3,
+        "bases": [
+          13,
+          12,
+          11
+        ],
+        "batter": 14,
+        "cursor": [
+          3,
+          3
+        ],
+        "elimination": false,
+        "finished": false,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R12-1",
+        "inning": 3,
+        "innings": 3,
+        "lines": [
+          [
+            2,
+            2
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "outs": 2,
+        "pitch_count": [
+          0,
+          0
+        ],
+        "pitcher": 6,
+        "plate": 1,
+        "score": [
+          2,
+          2
+        ],
+        "side": 1,
+        "stamina": [
+          90.4,
+          110.8
+        ],
+        "strikes": 0,
+        "version": 0,
+        "winner": -1
+      },
+      "id": "R12.1",
+      "passed": true,
+      "pitches": [
+        {
+          "balls": 0,
+          "call": "home_run",
+          "notes": [
+            {
+              "id": 12,
+              "kind": "safe",
+              "time": 4.0
+            },
+            {
+              "id": 13,
+              "kind": "safe",
+              "time": 4.0
+            },
+            {
+              "id": 13,
+              "kind": "safe",
+              "time": 4.0
+            },
+            {
+              "id": 14,
+              "kind": "safe",
+              "time": 4.0
+            },
+            {
+              "id": 14,
+              "kind": "safe",
+              "time": 4.0
+            },
+            {
+              "id": 14,
+              "kind": "safe",
+              "time": 4.0
+            }
+          ],
+          "outs": [],
+          "reason": "home_run",
+          "scorers": [
+            11,
+            12,
+            13,
+            14
+          ],
+          "strikes": 0
+        }
+      ]
+    },
+    {
+      "after": {
+        "balls": 0,
+        "bases": [
+          0,
+          0,
+          0
+        ],
+        "batter": 15,
+        "cursor": [
+          3,
+          4
+        ],
+        "elimination": false,
+        "finished": true,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R13-0",
+        "inning": 3,
+        "innings": 3,
+        "lines": [
+          [
+            2,
+            2
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "outs": 3,
+        "pitch_count": [
+          1,
+          0
+        ],
+        "pitcher": 6,
+        "plate": 2,
+        "score": [
+          2,
+          2
+        ],
+        "side": 1,
+        "stamina": [
+          88.4,
+          110.8
+        ],
+        "strikes": 0,
+        "version": 1,
+        "winner": -1
+      },
+      "before": {
+        "balls": 0,
+        "bases": [
+          0,
+          0,
+          0
+        ],
+        "batter": 14,
+        "cursor": [
+          3,
+          3
+        ],
+        "elimination": false,
+        "finished": false,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R13-0",
+        "inning": 3,
+        "innings": 3,
+        "lines": [
+          [
+            2,
+            2
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "outs": 2,
+        "pitch_count": [
+          0,
+          0
+        ],
+        "pitcher": 6,
+        "plate": 1,
+        "score": [
+          2,
+          2
+        ],
+        "side": 1,
+        "stamina": [
+          90.4,
+          110.8
+        ],
+        "strikes": 2,
+        "version": 0,
+        "winner": -1
+      },
+      "id": "R13.0",
+      "passed": true,
+      "pitches": [
+        {
+          "balls": 0,
+          "call": "strikeout",
+          "notes": [],
+          "outs": [
+            {
+              "id": 14,
+              "kind": "strikeout",
+              "time": 0.44
+            }
+          ],
+          "reason": "called_strike",
+          "scorers": [],
+          "strikes": 0
+        }
+      ]
+    },
+    {
+      "after": {
+        "balls": 0,
+        "bases": [
+          0,
+          3,
+          0
+        ],
+        "batter": 4,
+        "cursor": [
+          3,
+          4
+        ],
+        "elimination": true,
+        "finished": false,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R13-1",
+        "inning": 4,
+        "innings": 3,
+        "lines": [
+          [
+            2,
+            2
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            null
+          ]
+        ],
+        "outs": 0,
+        "pitch_count": [
+          1,
+          0
+        ],
+        "pitcher": 19,
+        "plate": 2,
+        "score": [
+          2,
+          2
+        ],
+        "side": 0,
+        "stamina": [
+          88.4,
+          110.8
+        ],
+        "strikes": 0,
+        "version": 1,
+        "winner": -1
+      },
+      "before": {
+        "balls": 0,
+        "bases": [
+          0,
+          0,
+          0
+        ],
+        "batter": 14,
+        "cursor": [
+          3,
+          3
+        ],
+        "elimination": true,
+        "finished": false,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R13-1",
+        "inning": 3,
+        "innings": 3,
+        "lines": [
+          [
+            2,
+            2
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "outs": 2,
+        "pitch_count": [
+          0,
+          0
+        ],
+        "pitcher": 6,
+        "plate": 1,
+        "score": [
+          2,
+          2
+        ],
+        "side": 1,
+        "stamina": [
+          90.4,
+          110.8
+        ],
+        "strikes": 2,
+        "version": 0,
+        "winner": -1
+      },
+      "id": "R13.1",
+      "passed": true,
+      "pitches": [
+        {
+          "balls": 0,
+          "call": "strikeout",
+          "notes": [],
+          "outs": [
+            {
+              "id": 14,
+              "kind": "strikeout",
+              "time": 0.44
+            }
+          ],
+          "reason": "called_strike",
+          "scorers": [],
+          "strikes": 0
+        }
+      ]
+    },
+    {
+      "after": {
+        "balls": 0,
+        "bases": [
+          0,
+          0,
+          0
+        ],
+        "batter": 1,
+        "cursor": [
+          0,
+          6
+        ],
+        "elimination": false,
+        "finished": false,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R14-0",
+        "inning": 2,
+        "innings": 3,
+        "lines": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            null
+          ]
+        ],
+        "outs": 0,
+        "pitch_count": [
+          3,
+          1
+        ],
+        "pitcher": 19,
+        "plate": 5,
+        "score": [
+          0,
+          0
+        ],
+        "side": 0,
+        "stamina": [
+          90.4,
+          108.8
+        ],
+        "strikes": 0,
+        "version": 4,
+        "winner": -1
+      },
+      "before": {
+        "balls": 0,
+        "bases": [
+          8,
+          0,
+          0
+        ],
+        "batter": 9,
+        "cursor": [
+          8,
+          3
+        ],
+        "elimination": false,
+        "finished": false,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R14-0",
+        "inning": 1,
+        "innings": 3,
+        "lines": [
+          [
+            0,
+            null
+          ]
+        ],
+        "outs": 2,
+        "pitch_count": [
+          0,
+          0
+        ],
+        "pitcher": 19,
+        "plate": 1,
+        "score": [
+          0,
+          0
+        ],
+        "side": 0,
+        "stamina": [
+          90.4,
+          110.8
+        ],
+        "strikes": 2,
+        "version": 0,
+        "winner": -1
+      },
+      "id": "R14.0",
+      "passed": true,
+      "pitches": [
+        {
+          "balls": 0,
+          "call": "strikeout",
+          "notes": [],
+          "outs": [
+            {
+              "id": 9,
+              "kind": "strikeout",
+              "time": 0.44
+            }
+          ],
+          "reason": "called_strike",
+          "scorers": [],
+          "strikes": 0
+        }
+      ]
+    },
+    {
+      "after": {
+        "balls": 0,
+        "bases": [
+          0,
+          4,
+          3
+        ],
+        "batter": 5,
+        "cursor": [
+          4,
+          3
+        ],
+        "elimination": false,
+        "finished": false,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R15-0",
+        "inning": 1,
+        "innings": 3,
+        "lines": [
+          [
+            0,
+            null
+          ]
+        ],
+        "outs": 0,
+        "pitch_count": [
+          0,
+          1
+        ],
+        "pitcher": 19,
+        "plate": 2,
+        "score": [
+          0,
+          0
+        ],
+        "side": 0,
+        "stamina": [
+          90.4,
+          108.8
+        ],
+        "strikes": 0,
+        "version": 1,
+        "winner": -1
+      },
+      "before": {
+        "balls": 0,
+        "bases": [
+          3,
+          0,
+          0
+        ],
+        "batter": 4,
+        "cursor": [
+          3,
+          3
+        ],
+        "elimination": false,
+        "finished": false,
+        "focus": [
+          2,
+          2
+        ],
+        "game_id": "H3-R15-0",
+        "inning": 1,
+        "innings": 3,
+        "lines": [
+          [
+            0,
+            null
+          ]
+        ],
+        "outs": 0,
+        "pitch_count": [
+          0,
+          0
+        ],
+        "pitcher": 19,
+        "plate": 1,
+        "score": [
+          0,
+          0
+        ],
+        "side": 0,
+        "stamina": [
+          90.4,
+          110.8
+        ],
+        "strikes": 0,
+        "version": 0,
+        "winner": -1
+      },
+      "id": "R15.0",
+      "passed": true,
+      "pitches": [
+        {
+          "balls": 0,
+          "call": "ground_double",
+          "notes": [
+            {
+              "id": 3,
+              "kind": "safe",
+              "time": 4.0
+            },
+            {
+              "id": 3,
+              "kind": "safe",
+              "time": 4.0
+            },
+            {
+              "id": 4,
+              "kind": "safe",
+              "time": 4.0
+            },
+            {
+              "id": 4,
+              "kind": "safe",
+              "time": 4.0
+            }
+          ],
+          "outs": [],
+          "reason": "ground_double",
+          "scorers": [],
+          "strikes": 0
+        }
+      ]
+    }
+  ],
+  "checks": 461,
+  "engine": "4.7.1-stable (official)",
+  "failures": [],
+  "sections": 5
+}

@@ -1,4 +1,4 @@
-## P0 deterministic calibration throw. No scene nodes and no judgement of balls/strikes.
+## Shared P0/P1 trajectory. Spin and velocity are fixed before release.
 extends RefCounted
 const Field = preload("res://field/dimensions.gd")
 const HZ := 120
@@ -42,11 +42,11 @@ static func at(points: PackedVector3Array, seconds: float) -> Vector3:
 	var index := int(tick)
 	return points[index].lerp(points[mini(index+1, points.size()-1)], tick - index)
 
-func build(start: Vector3) -> void:
+func build(start: Vector3, target := Field.TARGET, speed := SPEED, movement := BREAK) -> void:
 	var dist := Field.FRONT - start.z
-	var flight := dist / SPEED
-	launch = (Field.TARGET - start - GRAVITY * flight * flight * 0.5 - BREAK).normalized() * SPEED
-	lift = BREAK * (2.0 / (dist * dist))
+	var flight := dist / speed
+	launch = (target - start - GRAVITY * flight * flight * 0.5 - movement).normalized() * speed
+	lift = movement * (2.0 / (dist * dist))
 	# Fit a fixed initial velocity and lift before release. No in-flight retargeting.
 	for iteration in 6:
 		samples = _trace(start, launch, lift)
@@ -55,8 +55,8 @@ func build(start: Vector3) -> void:
 		var zero_spin := _trace(start, launch, Vector3.ZERO)
 		actual_break = plate - at(zero_spin, crossing(zero_spin, Field.FRONT))
 		if iteration < 5:
-			lift += (BREAK - actual_break) * (2.0 / (dist * dist))
-			launch = (launch + (Field.TARGET - plate) / plate_time).normalized() * SPEED
+			lift += (movement - actual_break) * (2.0 / (dist * dist))
+			launch = (launch + (target - plate) / plate_time).normalized() * speed
 	contact_time = crossing(samples, Field.CONTACT)
 	glove_time = crossing(samples, CATCH_Z)
 
