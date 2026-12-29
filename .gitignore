@@ -1,0 +1,7 @@
+# Godot 4 editor caches
+.godot/
+*.translation
+# Local run and QA captures
+/.p0-captures/
+/build/
+/export_credentials.cfg

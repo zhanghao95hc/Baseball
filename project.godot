@@ -1,0 +1,29 @@
+; 最后一局 / 青汐高中
+config_version=5
+
+[application]
+config/name="最后一局 · 青汐高中"
+run/main_scene="res://stadium.tscn"
+config/features=PackedStringArray("4.6", "Forward Plus")
+config/use_custom_user_dir=true
+config/custom_user_dir_name="LastInning"
+run/max_fps=120
+
+[display]
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/size/window_width_override=1600
+window/size/window_height_override=900
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[physics]
+common/physics_ticks_per_second=120
+common/max_physics_steps_per_frame=12
+
+[rendering]
+renderer/rendering_method="forward_plus"
+anti_aliasing/quality/msaa_3d=2
+lights_and_shadows/directional_shadow/size=4096
+textures/default_filters/anisotropic_filtering_level=3
+environment/defaults/default_clear_color=Color(0.44,0.74,0.85,1)
