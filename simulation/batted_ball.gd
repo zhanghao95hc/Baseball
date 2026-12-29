@@ -10,6 +10,7 @@ var flight_time := -1.0
 var wall_height := -1.0
 var wall_time := -1.0
 var over_wall := false
+var pole := false
 var off_line := false
 var peak := 0.0
 
@@ -36,6 +37,7 @@ func launch(start: Vector3, speed: float, degrees: float, spin: float, bearing :
 	wall_time = -1
 	wall_height = -1
 	over_wall = false
+	pole = false
 	peak = p.y
 	for step in 1800:
 		var prev := p
@@ -48,6 +50,21 @@ func launch(start: Vector3, speed: float, degrees: float, spin: float, bearing :
 			v += (Path.GRAVITY - Path.DRAG*v.length()*v + lift_dir*(.0000011*spin*v.length_squared())) * DT
 			p += v*DT
 			peak = maxf(peak,p.y)
+		# The pole is a 12 cm radius cylinder at the painted line.
+		if collisions and wall_time<0 and absf(bearing)>43 and absf(p.x)>68 and absf(p.x)<71:
+			var upright := F.edge(signf(p.x)*PI/4)
+			var a := Vector2(prev.x,prev.z)
+			var step_xz := Vector2(p.x,p.z)-a
+			var delta := Vector2(upright.x,upright.z)-a
+			var u := clampf(delta.dot(step_xz)/maxf(.0000001,step_xz.length_squared()),0.,1.)
+			if (delta-u*step_xz).length()<=.12+F.RADIUS and lerpf(prev.y,p.y,u)>F.WALL and lerpf(prev.y,p.y,u)<=14.:
+				pole = true
+				off_line = false
+				wall_time = (step+u)*DT
+				wall_height = lerpf(prev.y,p.y,u)
+				over_wall = flight_time<0.
+				samples.append(p)
+				break
 		# Intersect the angular fence within the tick. Only a first-flight clearance counts.
 		if wall_time < 0 and not off_line and _gap(p) <= 0:
 			var part := _gap(prev)/(_gap(prev)-_gap(p))

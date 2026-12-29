@@ -1,13 +1,14 @@
 ## P4 shell. Menus own flow only. Replay samples and training never write
 ## through the match's umpire. An existing match survives a lesson or a rematch prompt.
 extends "res://live.gd"
-const Match = preload("res://simulation/quick_game.gd")
+const Match = preload("res://simulation/showcase.gd")
 const Profile = preload("res://simulation/preferences.gd")
 const PAD_NAMES := {JOY_BUTTON_A:"A",JOY_BUTTON_B:"B",JOY_BUTTON_X:"X",JOY_BUTTON_Y:"Y",
 	JOY_BUTTON_DPAD_UP:"↑",JOY_BUTTON_DPAD_DOWN:"↓",JOY_BUTTON_DPAD_LEFT:"←",JOY_BUTTON_DPAD_RIGHT:"→",
-	JOY_BUTTON_LEFT_SHOULDER:"LB",JOY_BUTTON_RIGHT_SHOULDER:"RB",JOY_BUTTON_BACK:"View"}
+	JOY_BUTTON_LEFT_SHOULDER:"LB",JOY_BUTTON_RIGHT_SHOULDER:"RB",JOY_BUTTON_BACK:"View",JOY_BUTTON_LEFT_STICK:"LS",JOY_BUTTON_RIGHT_STICK:"RS"}
 const LABELS := {"base1":"一垒","base2":"二垒","base3":"三垒","base4":"本垒","advance":"进垒",
-	"return":"退回","all":"全选","bunt":"短打","focus":"集中","book":"记分簿","power":"强挥"}
+	"return":"退回","all":"全选","bunt":"短打","focus":"集中","book":"记分簿","power":"强挥",
+	"steal":"盗垒","jump":"飞扑或跳接","awake":"觉醒","alternate":"第二项觉醒","traits":"特长说明","watch":"回放"}
 const LESSONS := ["听一颗","打一颗","放一颗"]
 const ZONES := ["中路","左侧","右侧","高位","低位"]
 const TRAIN_SPEED := ["原速","0.80 倍","0.65 倍"]
@@ -59,10 +60,12 @@ func _ready() -> void:
 		set_physics_process(false)
 		return
 	get_tree().auto_accept_quit = false
-	qa = "--p4-qa" in args or "--p4-soak" in args
+	var p5 := "--p5-qa" in args
+	qa = p5 or "--p4-qa" in args or "--p4-soak" in args
 	testing = qa
-	profile = Profile.new("res://.p4-captures/p4-bench.json" if qa else "")
+	profile = Profile.new("res://.p5-captures/profile.json" if p5 else "res://.p4-captures/p4-bench.json" if qa else "")
 	opt = profile.values if qa else profile.load_values()
+	if qa and not p5: opt.replays = false
 	pad = opt.input==1
 	ui.game = self
 	for id in ["AwayLine","HomeLine"]:
@@ -88,7 +91,7 @@ func _ready() -> void:
 	if profile.warning!="":
 		tell(profile.warning)
 	if qa:
-		var probe: Node = load("res://tests/p4_runtime.gd").new()
+		var probe: Node = load("res://tests/p5_runtime.gd" if p5 else "res://tests/p4_runtime.gd").new()
 		add_child(probe)
 		probe.call_deferred("run",self,"--p4-soak" in args)
 
@@ -143,17 +146,18 @@ func _menu(which: String, at := 0) -> void:
 func items() -> Array:
 	match page:
 		"welcome": return ["begin","skip","display","master","input","easy"]
-		"title": return ["quick","train","settings","exit"]
-		"setup": return ["school","side","easy","lineup","back"]
+		"title": return ["quick","train","challenges","derby","settings","exit"]
+		"setup": return ["school","side","easy","features","light","lineup","back"]
 		"card": return ["play","back"]
 		"training": return ["work","trainer","course","zone","speed","predict","rhythm","learn","lab","back"]
-		"settings": return ["display","size","contrast","opaque","guide","continuation","assist","audio","keys","back"]
+		"settings": return ["display","size","contrast","opaque","guide","continuation","replays","assist","audio","keys","back"]
 		"assist": return ["horizontal","auto","focus","rhythm","predict","dead","sensitivity","steady","flash","back"]
 		"audio": return ["master","effects","ambient","voice","music","vibration","back"]
+		"special_keys": return ["input","steal","jump","awake","alternate","traits","watch","restore","back"]
 		"keys":
 			var result := ["input"]
 			result.append_array(Profile.PAD.keys() if opt.input else Profile.KEYBOARD.keys())
-			return result+["restore","back"]
+			return result+["special_keys","restore","back"]
 		"pause":
 			if mode_name=="match":
 				return ["resume","settings","history","restart","quit"]
@@ -171,14 +175,14 @@ func items() -> Array:
 	return []
 
 func label(id: String) -> String:
-	if page=="keys" and LABELS.has(id):
+	if page in ["keys","special_keys"] and LABELS.has(id):
 		return LABELS[id]+"    ·    "+key_name(id,opt.input==1)
 	var text := {"begin":"开始三步教学","skip":"跳过教学","quick":"快速比赛","train":"训练","exit":"退出",
 		"settings":"设置","back":"返回","play":"开球","lineup":"确认对阵","school":"学校","side":"攻序",
 		"easy":"难度","display":"画面","master":"主音量","input":"常用输入","work":"开始训练",
 		"trainer":"投手","course":"球路","zone":"目标区域","speed":"球速演示","predict":"预示落点","rhythm":"挥棒节奏",
 		"learn":"三步教学","lab":"专项训练与末局攻防","size":"菜单字号","contrast":"白球高对比","opaque":"深色字幕底",
-		"guide":"操作与术语提示","continuation":"自动接续打击","assist":"操作辅助","audio":"音量与震动","keys":"按键配置",
+		"guide":"操作与术语提示","continuation":"自动接续打击","assist":"操作辅助","audio":"音量与震动","keys":"按键配置","special_keys":"特色操作按键",
 		"horizontal":"横向修正","auto":"自动传垒","focus":"集中慢速","dead":"摇杆死区","sensitivity":"准星灵敏度",
 		"steady":"平稳镜头","flash":"击球闪光","effects":"效果","ambient":"环境","voice":"语音","music":"音乐",
 		"vibration":"震动","restore":"恢复默认按键","resume":"继续","history":"记分簿","restart":"重新比赛",
@@ -189,16 +193,16 @@ func label(id: String) -> String:
 	return text.get(id,id)
 
 func value(id: String) -> String:
-	if page=="keys" and LABELS.has(id):
+	if page in ["keys","special_keys"] and LABELS.has(id):
 		return ""
 	match id:
 		"display": return ["窗口","全屏"][opt.display]
 		"input": return ["键盘和鼠标","手柄"][opt.input]
 		"school": return ["白岬工业","青汐高中"][opt.school]
 		"side": return ["先攻","后攻"][opt.side]
-		"easy": return LEVELS[int(opt.easy)]
+		"easy": return "强校" if opt.strong else LEVELS[int(opt.easy)]
 		"trainer": return ["黑崎  左投","林川  右投"][trainer]
-		"course": return "混投十球" if course==3 else Match.Pitch.LABELS[(Match.SLOTS if trainer==0 else Match.LIN)[course]]
+		"course": return "混投十球" if course==3 else Match.Pitch.LABELS[Match.TRAIN[trainer][course-1 if course>3 else course]]
 		"zone": return "随机" if course==3 and area==0 else ZONES[area]
 		"speed": return TRAIN_SPEED[speed]
 		"size": return ["100%","125%","150%"][opt.size]
@@ -211,16 +215,18 @@ func key_name(action: String, joy: bool) -> String:
 	return PAD_NAMES.get(code,"键 "+str(code)) if joy else OS.get_keycode_string(code)
 
 func change(id: String, by: int) -> void:
-	if page=="keys" and LABELS.has(id):
+	if page in ["keys","special_keys"] and LABELS.has(id):
 		capture = id
 		return
 	match id:
 		"trainer": trainer = 1-trainer
-		"course": course = posmod(course+by,4)
+		"course": course = posmod(course+by,8)
 		"zone": area = posmod(area+by,5)
 		"speed": speed = posmod(speed+by,3)
 		"easy":
-			opt.easy = not opt.easy
+			var next := posmod((2 if opt.strong else int(opt.easy))+by,3)
+			opt.easy = next==1
+			opt.strong = next==2
 			opt.auto = opt.easy
 			opt.horizontal = opt.easy
 		"size": opt.size = posmod(opt.size+by,3)
@@ -318,7 +324,7 @@ func choose(id: String) -> void:
 		"settings":
 			settings_from = page
 			_menu("settings")
-		"assist","audio","keys": _menu(id)
+		"assist","audio","keys","special_keys": _menu(id)
 		"restore":
 			opt.keys = {}
 			opt.buttons = {}
@@ -364,15 +370,16 @@ func _back() -> void:
 	match page:
 		"settings": _menu(settings_from)
 		"assist","audio","keys": _menu("settings")
+		"special_keys": _menu("keys")
 		"pause": _resume()
 		"history": _menu("pause",2)
 		"details": _menu("box")
 		"confirm": _menu(ask_from)
-		"card": _menu("setup",3)
+		"card": _menu("setup",5)
 		"drill_end":
 			_title()
 			_menu("training")
-		"finish","box": _menu("box",4)
+		"finish","box": _menu("box",items().size()-1 if page=="box" else 0)
 		"title": choose("exit")
 		"welcome": choose("skip")
 		"pitch_result","practice_result","lesson_result","change": _suspend()
@@ -522,7 +529,7 @@ func _process(dt: float) -> void:
 		if page=="finish":
 			hero_time += dt
 			_final_reaction()
-		elif page in ["title","welcome","setup","training","settings","assist","audio","keys"] and not quick:
+		elif page in ["title","welcome","setup","training","settings","assist","audio","keys","special_keys"] and not quick:
 			hero_time += dt
 			_portrait()
 		elif not quick or not lineup.visible:
@@ -545,7 +552,7 @@ func render_age(age: float) -> void:
 				parts.append("-" if value==null else "×" if value<0 else str(value))
 			board_rows[i].text = "%s      %s     %d   %d"%[state.teams[i],"   ".join(parts),state.score[i],quick.ump.book.teams[i].H]
 	(lineup as Actors).present_play(duel,age)
-	tracking = duel.path!=null and duel.live.now>=.115
+	tracking = (duel.path!=null and duel.live.now>=.115) or duel.live.steal_play
 	if tracking:
 		_broadcast()
 		if opt.steady and close_home:
@@ -634,7 +641,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 		if code==profile.code("book",joy):
 			cmd = "book"
 		if page=="":
-			var in_field := quick.path!=null and quick.state==Drill.PLAY
+			var in_field := (quick.path!=null or quick.live.steal_play) and quick.state==Drill.PLAY
 			var map: Dictionary = Profile.PAD if joy else Profile.KEYBOARD
 			if joy and in_field and cmd in ["left","up","down","right","bunt"]:
 				cmd = ""
@@ -696,7 +703,7 @@ func act(cmd: String) -> void:
 		if cmd=="enter":
 			quick.state = Drill.REVIEW
 			_finish_pitch()
-	elif quick.path:
+	elif quick.path or quick.live.steal_play:
 		quick.field_command(cmd)
 		_field_input(cmd)
 	elif quick.state in [Drill.SELECT,Drill.AIM]:

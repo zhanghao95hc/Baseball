@@ -1,0 +1,1 @@
+{"checks":560,"engine":"4.7.1-stable (official)","errors":[],"observations":{"derby":{"best":127010,"homers":5,"total":633583},"dive":{"fielder":11,"reach":1.55,"time":1.375},"flutter_max_m":0.150035381317139,"jump":{"fielder":11,"reach":0.65,"time":4.8},"slam":{"frames":111,"score":[4,6],"velocity":44.0292371296476,"wall_m":4.93019008636475}}}

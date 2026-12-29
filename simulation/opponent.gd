@@ -22,7 +22,7 @@ func remember(kind: int, point: Vector3, left: bool, offered: bool, timing: floa
 	var region := ""
 	if maxf(a,b)>F.RADIUS:
 		region = ("inside" if lane(point.x,left)==0 else "outside") if a>b else ("low" if point.y<F.LOW else "high")
-	memory.push_front({"group":group(kind,point.x,left),"region":region,"swung":offered,"timing":timing,"left":left})
+	memory.push_front({"kind":kind,"group":group(kind,point.x,left),"region":region,"swung":offered,"timing":timing,"left":left})
 	if memory.size()>12:
 		memory.pop_back()
 

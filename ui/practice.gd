@@ -166,6 +166,9 @@ func _bat_skill() -> float:
 func _assisted() -> bool:
 	return false
 
+func _axis_multiplier() -> float:
+	return 1.
+
 func _guide() -> void:
 	_zone()
 	if d.batting:
@@ -173,7 +176,7 @@ func _guide() -> void:
 		var center := _screen(d.aim)
 		var scale_x := center.distance_to(_screen(d.aim+Vector3.RIGHT*.1))/.1
 		var scale_y := center.distance_to(_screen(d.aim+Vector3.UP*.1))/.1
-		var axes := Vector2(scale_x,scale_y)
+		var axes := Vector2(scale_x,scale_y)*_axis_multiplier()
 		if d.predict:
 			var point := d.pitch.contact
 			point.z = D.FRONT
@@ -274,7 +277,7 @@ func _pitch_panel() -> void:
 	_panel(Rect2(p,Vector2(452,645)),INK,12)
 	var profile := _pitch_values()
 	_txt(p+Vector2(24,43),Pitch.LABELS[profile.kind],26)
-	var km := Pitch.speed_for(profile.kind,1,profile.stamina,profile.vmax)*3.6
+	var km := Pitch.speed_for(profile.kind,1,profile.get("effective",profile.stamina),profile.vmax)*3.6
 	_txt(p+Vector2(200,42),"%.1f – %.1f  km/h"%[km*.90,km],21,FOAM)
 	var area := Rect2(c-Vector2(168,235.2),Vector2(336,470.4))
 	draw_rect(area,Color("143848"))
@@ -282,7 +285,7 @@ func _pitch_panel() -> void:
 	_plate_map(c,336)
 	var q := _dot(c,d.aim,336)
 	var release_error := d.reading-Pitch.MARK if d.state==Drill.RETURNING else 0.0
-	var radius := Pitch.radius(d.power,release_error,profile.stamina,profile.control)
+	var radius := maxf(.02,Pitch.radius(d.power,release_error,profile.stamina,profile.control)*profile.get("radius",1.))
 	draw_circle(q,radius*336,Color("fccc6833"),true,-1,true)
 	draw_arc(q,radius*336,0,TAU,55,GOLD,2.4,true)
 	_marker(q,GOLD,9)

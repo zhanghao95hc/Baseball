@@ -23,7 +23,7 @@ static func observations(p: Pitch, s: Swing, flight: Flight) -> Array:
 	if flight.wall_time>=0:
 		var at_wall := flight.position_at(flight.wall_time)
 		at_wall.y = flight.wall_height
-		events.append(E.at(t+flight.wall_time,"wall",0,0,at_wall))
+		events.append(E.at(t+flight.wall_time,"pole" if flight.pole else "wall",0,0,at_wall))
 	if flight.flight_time<0 or flight.over_wall:
 		return events
 	var land := flight.landing

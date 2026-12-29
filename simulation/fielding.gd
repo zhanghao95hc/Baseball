@@ -19,6 +19,55 @@ var expected := INF
 var margin := -INF
 var shifted := false
 var in_close := false
+var acrobat := 0
+var offer_point := Vector3.ZERO
+var offer_time := 0.
+var jumping := false
+var extension := 0.0
+var pressed_at := -1.0
+var landed := false
+var failed := false
+
+# D2. The prompt forecasts reach, not a catch. The actual overlap still
+# comes from the swept glove and can miss or be preempted by a teammate.
+func opportunity(path: Flight, tick: int, bonus: float) -> String:
+	if not primary or acrobat or not path or path.flight_time<0:
+		return ""
+	var m: Dictionary = men[primary]
+	var end := mini(path.samples.size(),mini(tick+56,ceili(path.flight_time*120)))
+	for i in range(tick+1,end,3):
+		if i*DT<m.ready: continue
+		var p := path.samples[i]
+		var height := p.y-F.elevation(m.pos)
+		var gap := flat(p).distance_to(m.pos)
+		var reach: float = (i-tick)*DT*m.top
+		if height>2.90+F.RADIUS or gap>reach+REACH+1.2+bonus: continue
+		var high := height>2.25+F.RADIUS
+		var radius := REACH if high else REACH+1.2+bonus
+		if not high and gap<=REACH: continue
+		if arrival(m,flat(p),tick*DT,radius)>i*DT: continue
+		offer_time = i*DT
+		offer_point = flat(p)
+		return "jump" if high else "dive"
+	return ""
+
+func stretch(kind: String, now: float, bonus: float) -> void:
+	acrobat = primary
+	jumping = kind=="jump"
+	extension = .65 if jumping else 1.2+bonus
+	pressed_at = now
+	men[acrobat].goal = offer_point
+
+func update_attempt(now: float, caught_by := 0) -> void:
+	if not acrobat or landed or failed: return
+	if caught_by==acrobat:
+		landed = true
+	elif now-pressed_at>.48 or caught_by:
+		failed = true
+		var m: Dictionary = men[acrobat]
+		m.ready = now+.85
+		m.v = 0.
+
 
 static func flat(p: Vector3) -> Vector3:
 	return Vector3(p.x,0,p.z)
@@ -78,9 +127,11 @@ func track(path: Flight, tick: int) -> void:
 		options[m.id] = option
 		if not best or option.time<options[best].time or (option.time==options[best].time and option.margin>options[best].margin):
 			best = m.id
-	if not primary or options[best].time<=options[primary].time-.25:
+	if acrobat and not failed and not landed:
+		primary = acrobat
+	elif not primary or options[best].time<=options[primary].time-.25:
 		primary = best
-	intercept = options[primary].pos
+	intercept = offer_point if acrobat and not failed and not landed and tick*DT<=offer_time else options[primary].pos
 	expected = options[primary].time
 	margin = options[primary].margin
 	_assign()
@@ -143,7 +194,9 @@ func sweep(prev: Vector3, next: Vector3, now: float) -> Dictionary:
 		var a := flat(prev)-Vector3(m.was)
 		var b := flat(next)-Vector3(m.pos)
 		var d := b-a
-		var c := a.length_squared()-REACH*REACH
+		var extending: bool = acrobat==m.id and not failed and not landed and now-pressed_at<=.48
+		var reach := REACH+(extension if extending and not jumping else 0.)
+		var c := a.length_squared()-reach*reach
 		var enter := 0.0
 		if c>0:
 			var det := pow(a.dot(d),2)-d.length_squared()*c
@@ -152,15 +205,15 @@ func sweep(prev: Vector3, next: Vector3, now: float) -> Dictionary:
 			enter = (-a.dot(d)-sqrt(det))/d.length_squared()
 			if enter<0 or enter>1:
 				continue
-		var ceiling := 2.25+F.elevation(m.pos)+F.RADIUS
+		var ceiling := 2.25+F.elevation(m.pos)+F.RADIUS+(.65 if extending and jumping else 0.)
 		if prev.y>ceiling:
 			if next.y>ceiling:
 				continue
 			enter = maxf(enter,(prev.y-ceiling)/(prev.y-next.y))
-		if enter>=closest or (a+d*enter).length_squared()>REACH*REACH+.00001:
+		if enter>=closest or (a+d*enter).length_squared()>reach*reach+.00001:
 			continue
 		var y := lerpf(prev.y,next.y,enter)-F.elevation(m.pos)
-		if y>2.25+F.RADIUS or y<minf(.08-F.RADIUS,F.RADIUS)-.003:
+		if y>ceiling-F.elevation(m.pos)+.00001 or y<minf(.08-F.RADIUS,F.RADIUS)-.003:
 			continue
 		closest = enter
 		uid = m.id

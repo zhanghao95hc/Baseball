@@ -172,3 +172,16 @@ func _wall() -> void:
 		K.board(wall,Vector3(6*s,1,12),Vector3(15.8*s,1,12),2.1,0.32,FENCE)
 		K.letters(wall,edge+Vector3(-s*3.9,1.7,1.3),"98",1.15,WHITE,-s*0.35)
 	K.batch(wall)
+
+# G3. Visual presets share the exact same ground, walls, and strike zone.
+func set_light(mode: int) -> void:
+	var env: Environment = find_children("*","WorldEnvironment",false,false)[0].environment
+	var sun: DirectionalLight3D = find_children("*","DirectionalLight3D",false,false)[0]
+	env.sky.sky_material.set_shader_parameter("light_mode",mode)
+	env.ambient_light_color = Color(["daeaf9","ffd7ce","b3caf7","c6d7e2"][mode])
+	env.ambient_light_energy = [.59,.53,.64,.87][mode]
+	env.fog_light_color = Color(["cbe6ef","ffa077","183059","a5b2bd"][mode])
+	sun.rotation_degrees = [Vector3(-34,-58,0),Vector3(-16,-53,0),Vector3(-61,46,0),Vector3(-50,-46,0)][mode]
+	sun.light_color = Color(["fff1d7","ffb46b","e1efff","ebf4fe"][mode])
+	sun.light_energy = [1.68,1.59,1.38,.54][mode]
+	sun.shadow_enabled = mode!=3

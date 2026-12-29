@@ -1,6 +1,6 @@
 ## H2. A profile contains display/input choices only, never an active match.
 extends RefCounted
-const DEFAULTS := {"first":true,"last":0,"display":0,"input":0,"easy":false,
+const DEFAULTS := {"first":true,"last":0,"strong":false,"features":false,"light":0,"replays":true,"display":0,"input":0,"easy":false,
 	"horizontal":false,"auto":false,"focus":true,"contrast":true,"size":0,"opaque":true,
 	"rhythm":true,"predict":true,"guide":true,"continuation":false,"master":80,
 	"effects":90,"ambient":38,"voice":80,"music":60,"vibration":40,
@@ -11,6 +11,10 @@ const KEYBOARD := {"base1":KEY_D,"base2":KEY_W,"base3":KEY_A,"base4":KEY_S,"adva
 const PAD := {"base1":JOY_BUTTON_DPAD_RIGHT,"base2":JOY_BUTTON_DPAD_UP,"base3":JOY_BUTTON_DPAD_LEFT,
 	"base4":JOY_BUTTON_DPAD_DOWN,"advance":JOY_BUTTON_RIGHT_SHOULDER,"return":JOY_BUTTON_LEFT_SHOULDER,
 	"all":JOY_BUTTON_Y,"power":JOY_BUTTON_X,"book":JOY_BUTTON_BACK}
+# Contextual defaults use X/Y only outside the original action's phase.
+const EXTRA_KEY := {"steal":KEY_T,"jump":KEY_SPACE,"awake":KEY_F,"alternate":KEY_G,"traits":KEY_H,"watch":KEY_V}
+const EXTRA_PAD := {"steal":JOY_BUTTON_Y,"jump":JOY_BUTTON_X,"awake":JOY_BUTTON_RIGHT_STICK,
+	"alternate":JOY_BUTTON_LEFT_STICK,"traits":JOY_BUTTON_RIGHT_SHOULDER,"watch":JOY_BUTTON_X}
 const VERSION := 1
 var path := "user://quick-preferences.json"
 var values := DEFAULTS.duplicate(true)
@@ -40,6 +44,10 @@ func _decode(file_name: String, set_serial := false) -> Dictionary:
 	var data = JSON.parse_string(payload)
 	if not data is Dictionary:
 		return {}
+	# Fields added in P5. Preserve existing display, tutorial and bindings.
+	if not data.has("features") and data.get("last") in [2.0,3.0]: data.last += 2
+	for key in ["strong","features","light","replays"]:
+		if not data.has(key): data[key] = DEFAULTS[key]
 	for key in DEFAULTS:
 		if not data.has(key):
 			return {}
@@ -60,7 +68,7 @@ func _decode(file_name: String, set_serial := false) -> Dictionary:
 			return {}
 	if data.dead<0 or data.dead>50 or data.sensitivity<40 or data.sensitivity>200:
 		return {}
-	if data.size not in [0,1,2] or data.last not in range(4):
+	if data.size not in [0,1,2] or data.last not in range(6) or data.light not in range(4):
 		return {}
 	if set_serial:
 		serial = int(parsed.get("last",0))
@@ -76,6 +84,8 @@ func load_values() -> Dictionary:
 			warning = "无法读取设置，暂用默认值"
 	if not data.is_empty():
 		values = data
+		_fit_extras(false)
+		_fit_extras(true)
 	return values
 
 func save() -> bool:
@@ -104,19 +114,50 @@ func save() -> bool:
 	return true
 
 func code(action: String, pad: bool) -> int:
-	var base: Dictionary = PAD if pad else KEYBOARD
+	var base: Dictionary = PAD.merged(EXTRA_PAD) if pad else KEYBOARD.merged(EXTRA_KEY)
 	return values.buttons.get(action,base.get(action,-1)) if pad else values.keys.get(action,base.get(action,-1))
 
+# Before the pitch, during it, on a live ball and in review. A shared
+# controller button is safe when neither context can dispatch both commands.
+const CONTEXT := {"book":15,"power":2,"bunt":2,"focus":2,"steal":1,"awake":1,
+	"alternate":1,"traits":1,"jump":4,"watch":8}
+
+func _conflicts(a: String, b: String) -> bool:
+	return (int(CONTEXT.get(a,4)) & int(CONTEXT.get(b,4)))!=0
+
+func _fit_extras(pad: bool) -> void:
+	var old: Dictionary = PAD if pad else KEYBOARD
+	var extra: Dictionary = EXTRA_PAD if pad else EXTRA_KEY
+	var overrides: Dictionary = values.buttons if pad else values.keys
+	var candidates := [JOY_BUTTON_RIGHT_STICK,JOY_BUTTON_LEFT_STICK,JOY_BUTTON_Y,JOY_BUTTON_X,
+		JOY_BUTTON_RIGHT_SHOULDER,JOY_BUTTON_LEFT_SHOULDER,JOY_BUTTON_BACK] if pad else [
+		KEY_I,KEY_J,KEY_K,KEY_L,KEY_O,KEY_P,KEY_U,KEY_Z,KEY_X,KEY_C,KEY_B,KEY_N,KEY_Y,KEY_TAB]
+	for action in extra:
+		if overrides.has(action): continue
+		var blocked := []
+		for other in old.merged(extra):
+			if action!=other and _conflicts(action,other):
+				blocked.append(code(other,pad))
+		if extra[action] in blocked:
+			for candidate in candidates:
+				if candidate not in blocked:
+					overrides[action] = candidate
+					break
+
 func bind(action: String, input: int, pad: bool) -> bool:
-	var base: Dictionary = PAD if pad else KEYBOARD
+	var base: Dictionary = PAD.merged(EXTRA_PAD) if pad else KEYBOARD.merged(EXTRA_KEY)
 	if not base.has(action):
 		return false
 	var reserved := [JOY_BUTTON_START,JOY_BUTTON_A,JOY_BUTTON_B] if pad else [KEY_ESCAPE,KEY_ENTER,
 		KEY_KP_ENTER,KEY_1,KEY_2,KEY_3,KEY_4,KEY_UP,KEY_DOWN,KEY_LEFT,KEY_RIGHT,KEY_F2,KEY_F3,KEY_F4,KEY_M]
 	if input in reserved:
 		return false
+	var extra: Dictionary = EXTRA_PAD if pad else EXTRA_KEY
+	var controls: Dictionary = values.buttons if pad else values.keys
 	for key in base:
-		if key!=action and code(key,pad)==input:
-			return false
-	values["buttons" if pad else "keys"][action] = input
+		if key==action or code(key,pad)!=input: continue
+		if key in extra and action not in extra and not controls.has(key): continue
+		if (key not in extra and action not in extra) or _conflicts(key,action): return false
+	controls[action] = input
+	_fit_extras(pad)
 	return true

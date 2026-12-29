@@ -1,0 +1,1 @@
+{"checks":146,"engine":"4.7.1-stable (official)","errors":[],"frames":38,"glove_gap_m":{"dive":0.0,"jump":0.00000786419968790142},"gpu":"NVIDIA GeForce RTX 4070 SUPER","match":[{"abilities":[{"ability":"guard","pitch":17,"side":1}],"halves":[[1,0],[1,1],[2,0],[2,1],[3,0]],"pitches":29,"score":[1,2]}]}

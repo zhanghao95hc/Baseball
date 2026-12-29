@@ -198,7 +198,7 @@ func _field() -> void:
 		var radius := clampf(center.distance_to(_screen(p+Vector3.RIGHT)),13,67)
 		if m.id==active:
 			_ellipse(center,Vector2(radius,radius*.48),GOLD,3)
-			if not game.close_home and Rect2(left+Vector2(75,115),size-left*2-Vector2(150,247)).has_point(center):
+			if not game.close_home and not play.field.acrobat and Rect2(left+Vector2(75,115),size-left*2-Vector2(150,247)).has_point(center):
 				_tag(center-Vector2(0,radius*.8+66),ROLE[m.role]+"  "+s.players[m.id].name,GOLD,18)
 		elif m.task in ["relay","cover","back"]:
 			for j in 8:

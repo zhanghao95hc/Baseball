@@ -3,6 +3,7 @@
 extends "res://simulation/duel.gd"
 const TEAM := ["白岬","青汐"]
 const LIN := [0,1,2]
+const TRAIN := [[0,3,4,5,6,1,2],[0,1,2,5,6,3,4]]
 # Fingertips measured at RELEASE on the mirrored P4 lineup. The interactive
 # scene supplies its own rig measurement and QA checks the headless fixture.
 const STANCE := Vector3(.519955635,1.84095633,-16.76329422)
@@ -31,7 +32,7 @@ func setup(team: int, side: int, options: Dictionary, source := 0, same_team := 
 	observation_noise = .0011 if options.get("easy",false) else .00046
 	brains = [AI.new(),AI.new()]
 	for cpu in brains:
-		cpu.level = 0 if prefs.get("easy",false) else 1
+		cpu.level = 0 if prefs.get("easy",false) else 2 if prefs.get("strong",false) else 1
 	chooser.seed = master_seed+797
 	sensor.seed = master_seed+193
 	rng.seed = master_seed
@@ -125,19 +126,24 @@ func practice_pitch(pitcher_team: int, slot: int, area: int, speed: int, same: P
 	pace = speed
 	kind = clampi(slot,0,2)
 	ready_pitch()
+	repertoire = TRAIN[pitcher_team]
 	if same:
 		pitch = same
 		kind = repertoire.find(pitch.kind)
 	else:
 		var pos: Vector2 = ZONE[area]
-		if slot==3:
-			kind = chooser.randi_range(0,2)
+		if slot>3:
+			kind = slot-1
+		elif slot==3:
+			kind = chooser.randi_range(0,repertoire.size()-1)
 			if area==0:
 				pos = Vector2(chooser.randf_range(-.28,.28),chooser.randf_range(.36,1.19))
 		if tutorial==2:
 			pos = Vector2(0,.34)
 		pitch.kind = repertoire[kind]
 		pitch.planned = Vector3(pos.x,pos.y,F.FRONT)
+		if pitch.kind==6:
+			pitch.roll_seed = rng.randi()
 		pitch._fit(origin,1.0,pitcher_row.spin,pitcher_row.left,pitcher_row.vmax)
 	if tutorial>=0:
 		rhythm = true

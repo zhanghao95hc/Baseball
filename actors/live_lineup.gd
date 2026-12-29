@@ -46,7 +46,7 @@ func present_play(game: Duel, age: float) -> void:
 		_readable(hitter,game.row.left)
 	present(game,age)
 	var play := game.live
-	var following := game.path!=null and play.now>=.115
+	var following := (game.path!=null and play.now>=.115) or play.steal_play
 	for actor in [pitcher,catcher,box]:
 		actor.visible = not following
 	for rig in rigs.values():
@@ -57,14 +57,14 @@ func present_play(game: Duel, age: float) -> void:
 		var role := "Catcher" if m.role=="C" else "Fielder"
 		_pose(_player(m.id,role),m,play,false)
 	for m in play.runners.men.values():
-		if (not following and m.origin==0) or (m.status=="out" and m.origin==0):
+		if (play.steal_play and m.origin==0) or (not following and m.origin==0) or (m.status=="out" and m.origin==0):
 			continue
 		if m.status=="home" and (play.result.pending.is_empty() or play.now>play.result.pending.back().time-play.start+.48):
 			continue
 		_pose(_player(m.id,"Batter"),m,play,true)
-	if game.path:
+	if game.path or play.steal_play:
 		ball.position = play.ball
-	ball.visible = game.path!=null or not (game.batting and age>=game.pitch.glove_time)
+	ball.visible = game.path!=null or play.steal_play or not (game.batting and age>=game.pitch.glove_time)
 
 func _pose(rig: Player, m: Dictionary, play, runner: bool) -> void:
 	rig.visible = true
@@ -103,6 +103,12 @@ func _pose(rig: Player, m: Dictionary, play, runner: bool) -> void:
 	rig.position = point+Vector3.UP*F.elevation(point)
 	if face.length_squared()>.01:
 		rig.rotation.y = atan2(face.x,face.z)
+	if full_game and not runner and m.id==play.field.acrobat:
+		var since: float = t-play.field.pressed_at
+		var recovery := 1.33 if play.field.failed else .68
+		if since>=0. and since<recovery:
+			_lunge(rig,m,play,since,recovery)
+			return
 	if full_game and runner and m.to>=2 and not m.queued:
 		var remaining := point.distance_to(Defense.BAG[m.to])
 		var slide := 1-smoothstep(.25,2.5,remaining) if m.away and m.to>m.base else 1-smoothstep(.12,.46,t-m.touch)
@@ -179,3 +185,30 @@ func salute(uid: int, side: int, seconds: float, tied: bool) -> void:
 		elif not tied:
 			hand = Vector3(h*(.42+.065*raise),1.52+.34*raise,.17)
 		actor.arm(i,hand,Vector3(h*.64,1.19,-.28))
+
+func _lunge(rig: Player, m: Dictionary, play, t: float, length: float) -> void:
+	var rise := smoothstep(0,.16,t)
+	var recover := smoothstep(length-.21,length,t)
+	var reach := rise*(1.-recover)
+	var jump: bool = play.field.jumping
+	var height := .65*rise*(1.-smoothstep(.46,.68,t)) if jump else 0.
+	var lean := 0. if jump else reach
+	# A shoulder-high liner needs a lateral leap. Only a low liner takes
+	# the glove to ground level. Keep the feet off the turf during the arc.
+	var lift := smoothstep(.35,2.15,play.ball.y)*lean*(1.-smoothstep(.46,.65,t))
+	var face: Vector3 = Defense.flat(play.ball)-m.pos
+	if face.length()>.2: rig.rotation.y = atan2(face.x,face.z)-.11
+	rig.position += rig.basis.z*lean*clampf(face.length()-.79,0.,play.field.extension)
+	var hip := .86+height*1.21-.57*lean+1.15*lift
+	rig.pose(Vector3(0,hip,0),.08,.15+lean*1.23-.53*lift-.16*height,0,-.23*reach)
+	for i in 2:
+		var h := 1. if i else -1.
+		rig.leg(i,Vector3(h*.15,height+lift*.97+lean*(.05+.08*i),-.83*lean),h*.15,Vector3(h*.3,.62,.65))
+		rig.legs[i][0].rotation.x = -.92*lean
+	rig.arm(0,Vector3(-.36,hip+.18-.34*lean,.24+.49*reach),Vector3(-.52,hip,.15))
+	var at := Vector3(.32,hip+.36,.46)
+	var shoulder := rig.body.transform*Vector3(.21,.395,0)
+	var ray := rig.to_local(play.ball)-shoulder
+	rig.position += rig.basis*(ray-ray.limit_length(.79)).limit_length(.31)*reach*smoothstep(.28,.43,t)
+	var target := shoulder+(rig.to_local(play.ball)-shoulder).limit_length(.79)
+	rig.glove(at.lerp(target,reach),-.45*reach,Vector3(.49,hip+.22,.37))

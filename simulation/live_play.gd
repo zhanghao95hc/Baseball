@@ -25,6 +25,50 @@ var last_event := 0.0
 var last_motion := 0.0
 var first_touch := -1.0
 var rolling := false
+var thief := 0
+var steal_play := false
+
+# D3. The runner takes off with the windup. Crossing events are in the
+# umpire's release clock. The physical lead survives into contact.
+func lead_off(elapsed: float) -> void:
+	if not thief:
+		return
+	var r: Dictionary = runners.men[thief]
+	r.away = true
+	r.to = 2
+	r.risk = "盗垒"
+	var accel := D.R.ACCEL
+	r.v = r.top*minf(1,elapsed/accel)
+	r.steps = .5*r.v*elapsed if elapsed<accel else r.top*(elapsed-.5*accel)
+	r.pos = Vector3(D.BAG[1]).move_toward(D.BAG[2],r.steps)
+
+func catch_steal(pitch, swing, packet: Dictionary) -> void:
+	ticket = packet
+	start = pitch.glove_time
+	var events := [E.at(0,"leave",thief)]
+	events.append_array(Feed.observations(pitch,swing,null))
+	_submit(events)
+	if result.status!="live":
+		return
+	# A walk or third out would already have closed this transaction.
+	steal_play = true
+	acquired = true
+	ball = pitch.position_at(start)
+	var catcher: int = field.positions.C
+	field.primary = catcher
+	var receiver: int = field.positions["2B"]
+	field.cover[2] = receiver
+	field.men[receiver].goal = D.BAG[2]
+	field.men[receiver].task = "cover"
+	for m in runners.men.values():
+		m.forced = false
+		if m.id==runners.batter and m.status=="on":
+			m.status = "idle"
+	runners.release(0,false)
+	throws.control(catcher,ball,0)
+	if not throws.manual:
+		throws.choose(2)
+	_submit([E.at(start,"control",catcher,0,ball)])
 
 func _init(referee: Umpire, manual: bool, memory: Array) -> void:
 	ump = referee
@@ -42,7 +86,10 @@ func contact(pitch, swing, path, packet: Dictionary) -> void:
 	if field.men[field.primary].role not in ["LF","CF","RF"] and field.expected<path.flight_time:
 		pending[0].data.infielder_margin = field.margin
 	runners.start()
-	_submit([pending.pop_front()])
+	var first := [pending.pop_front()]
+	if thief:
+		first.push_front(E.at(0,"leave",thief))
+	_submit(first)
 
 func _submit(events: Array) -> void:
 	if events.is_empty():
@@ -58,6 +105,12 @@ func _submit(events: Array) -> void:
 
 func _release() -> void:
 	runners.release(now,result.caught)
+	if thief and result.caught and runners.men[thief].status=="on":
+		var lead: Dictionary = runners.men[thief]
+		lead.queued = false
+		lead.hold = true
+		lead.retouch = true
+		runners._turn(lead,1,now)
 	for m in runners.men.values():
 		if m.status=="on" and m.origin>0:
 			var margin := throws.eta(m.base+1,now,m.forced)-Bases.eta(m,now)
@@ -66,6 +119,7 @@ func _release() -> void:
 func _loose(events: Array) -> void:
 	var next := flight.position_at(now)
 	var hit := field.sweep(ball,next,now)
+	field.update_attempt(now,hit.get("id",0))
 	var cutoff: float = now if hit.is_empty() else now-D.DT*(1-hit.part)
 	while not pending.is_empty() and pending[0].time<=start+cutoff+.0000001:
 		var event: Dictionary = pending.pop_front()
@@ -129,7 +183,7 @@ func step() -> void:
 		return
 	if runners.locked and (rolling or acquired):
 		_release()
-	if not runners.locked:
+	if not runners.locked and not steal_play:
 		for event in events:
 			if event.type=="arrive" and event.target<4:
 				var m: Dictionary = runners.men[event.actor]

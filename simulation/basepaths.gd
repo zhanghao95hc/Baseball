@@ -49,6 +49,9 @@ func command(forward: bool, t: float) -> void:
 		if m.status!="on" or (selected!=-1 and selected!=m.origin):
 			continue
 		if forward:
+			if m.get("retouch",false):
+				m.queued = true
+				continue
 			m.hold = false
 			if m.away and m.to==m.base:
 				_turn(m,m.base+1,t)
@@ -157,6 +160,7 @@ func move(t: float, release_time: float, events: Array) -> void:
 			m.away = false
 			m.base = m.to
 			m.touch = t
+			m.retouch = false
 			m.forced = false
 			if m.base==4:
 				m.queued = false

@@ -77,8 +77,8 @@ func render_age(age: float) -> void:
 			camera.look_at(Vector3(.21,-.37,0))
 	ui.queue_redraw()
 
-func _broadcast() -> void:
-	var p := duel.live
+func _broadcast(subject: Duel = null) -> void:
+	var p := subject.live if subject else duel.live
 	var ball := p.ball
 	var flat := Vector3(ball.x,0,ball.z)
 	var distance := flat.length()

@@ -1,5 +1,5 @@
 extends "res://ui/live.gd"
-const Match = preload("res://simulation/quick_game.gd")
+const Match = preload("res://simulation/showcase.gd")
 const NIGHT := Color("072331")
 const DEEP := Color("0b3440")
 const PALE := Color("fff6df")
@@ -7,7 +7,7 @@ const MINT := Color("91e3cb")
 const SUN := Color("ffcb62")
 const TEAMS := ["白岬工业","青汐高中"]
 const NAMES := {"title":"最后一局","welcome":"第一次上场","setup":"快速比赛","training":"打击训练",
-	"settings":"设置","audio":"声音与震动","assist":"操作辅助","keys":"按键配置","pause":"比赛暂停",
+	"settings":"设置","audio":"声音与震动","assist":"操作辅助","keys":"按键配置","special_keys":"特色操作按键","pause":"比赛暂停",
 	"confirm":"请确认","history":"记分簿","box":"逐局成绩","details":"转折球","drill_end":"训练报告"}
 var q: Match
 var screen_name: String
@@ -46,9 +46,16 @@ func _draw() -> void:
 		s = q.match_state
 		waiting = q.ready()
 		hot = q.state==Drill.PLAY and not q.resolved
+	_draw_page()
+	if game.banner_left>0:
+		_tag(Vector2(mid,bottom-40),game.banner,GOLD,22)
+	if game.capture!="":
+		_tag(Vector2(mid,bottom-110),"按下新按键   ·   Esc 取消",GOLD,26)
+
+func _draw_page() -> void:
 	match screen_name:
 		"": _field_screen()
-		"title","welcome","setup","training","settings","assist","audio","keys": _side_menu()
+		"title","welcome","setup","training","settings","assist","audio","keys","special_keys": _side_menu()
 		"card": _match_card()
 		"pause","confirm": _modal()
 		"pitch_result","practice_result","lesson_result":
@@ -60,10 +67,6 @@ func _draw() -> void:
 		"box": _box_score()
 		"details","history": _records()
 		"drill_end": _training_stats()
-	if game.banner_left>0:
-		_tag(Vector2(mid,bottom-40),game.banner,GOLD,22)
-	if game.capture!="":
-		_tag(Vector2(mid,bottom-110),"按下新按键   ·   Esc 取消",GOLD,26)
 
 func _type(at: Vector2, text: String, px: int, color := PALE, centered := false, max_width := 0.0) -> void:
 	var fs := roundi(px*size_scale)
@@ -133,7 +136,7 @@ func _side_menu() -> void:
 		draw_string_outline(_font,title,"最后一局",HORIZONTAL_ALIGNMENT_LEFT,-1,125,3,PALE)
 		_txt(title,"最后一局",125,PALE)
 		_txt(left+Vector2(3,332),"L A S T    I N N I N G",27,SUN)
-		_list(left+Vector2(0,438),515,82,15,true)
+		_list(left+Vector2(0,392),535,70,10,true)
 		_panel(Rect2(Vector2(right.x-319,bottom-74),Vector2(319,74)),DARK)
 		_txt(Vector2(right.x-296,bottom-28),"青汐高中棒球场    /    晴",23,PALE)
 	else:
@@ -144,10 +147,10 @@ func _side_menu() -> void:
 		_list(left+Vector2(0,y),546,height,7)
 		var note := ""
 		match screen_name:
-			"setup": note = "三局制，比分相同则平局。入门会放宽普通棒的击球范围。"
+			"setup": note = "三局同分算平局。特色规则开放特长、觉醒、盗垒和极限接球。"
 			"training": note = "指定区域练习或混投十球，不计入比赛成绩。"
 			"welcome": note = "先听球，再挥棒，最后学会放过坏球。教学随时可重开。"
-			"keys": note = "选中动作后按确认，再按下新键。冲突时保留原键。"
+			"keys","special_keys": note = "选中动作后按确认，再按下新键。冲突时保留原键。"
 			"assist": note = "横向修正减小四分之一的左右瞄准偏差。"
 			"audio": note = "听清投球、击球和手套声，所有重要判定均有字幕。"
 			"settings": note = "设置会保存在本机。快速赛进度仅保留到离开比赛。"
@@ -189,13 +192,16 @@ func _modal() -> void:
 	var confirm := screen_name=="confirm"
 	var title := str(NAMES[screen_name])
 	if confirm:
-		title = {"exit":"退出游戏？","restart":"从第一局重赛？","quit":"离开这场比赛？"}[game.pending]
+		title = {"exit":"退出游戏？","restart":"从头再来？","quit":"离开这场比赛？"}[game.pending]
 	var height: float = 190+game.items().size()*85
 	var p := Vector2(mid-355,(size.y-height)*.5)
 	_panel(Rect2(p,Vector2(710,height)),NIGHT,19)
 	_txt(p+Vector2(355,67),title,39,PALE,true)
 	_txt(p+Vector2(355,115),"本场进度将清除，设置保留" if confirm and (game.pending!="exit" or game.match_game) else "最后一局    /    青汐高中",22,MINT,true)
 	_list(p+Vector2(63,157),584,69,14)
+
+func _inning(n: int) -> String:
+	return ["一","二","三","四","五","六","七","八","九"][n-1] if n<=9 else str(n)
 
 func _score() -> void:
 	if q.exercise:
@@ -214,7 +220,7 @@ func _score() -> void:
 		_txt(left+Vector2(127,y),str(s.score[i]),40,PALE,true)
 		if i==q.player_side:
 			_txt(left+Vector2(160,y-3),"你",18,GOLD)
-	_txt(left+Vector2(224,38),["一","二","三"][s.inning-1]+"局"+("上" if s.side==0 else "下"),27)
+	_txt(left+Vector2(224,38),(_inning(s.inning))+"局"+("上" if s.side==0 else "下"),27)
 	_txt(left+Vector2(224,91),"换边" if q.change_ends() else "进攻" if q.batting else "守备",23,GOLD)
 	var outs := s.outs
 	if q.ruling.get("status")=="live":
@@ -264,7 +270,7 @@ func _field_screen() -> void:
 		_map()
 	if screen_name!="":
 		return
-	if d.path:
+	if d.path or play.steal_play:
 		_live_keys()
 		return
 	if d.resolved:
@@ -273,25 +279,33 @@ func _field_screen() -> void:
 	if game.mode_name=="lesson":
 		_btn(Vector2(right.x-205,left.y),205,57,"skip","跳过教学")
 		_tag(Vector2(mid,left.y+54),["观察直球出手与过板，球进框才考虑挥棒","鼠标或摇杆瞄准，指针到下方亮区时按普通棒","观察变化球下坠，忍住不挥"][game.lesson],GOLD,24)
+	elif q.derby:
+		_tag(Vector2(right.x-136,left.y+38),"十球挑战    ·    无风",MINT,22)
 	elif q.exercise:
 		_tag(Vector2(right.x-136,left.y+38),"训练速度    "+game.TRAIN_SPEED[q.pace],MINT,22)
 	var batter := Vector2(left.x,bottom-102)
 	var pitcher := Vector2(right.x-353,bottom-102)
 	_panel(Rect2(batter,Vector2(336,102)),DARK)
 	_txt(batter+Vector2(20,40),"%d 棒    %s   ·   %s打"%[play.runners.batter%10,q.row.name,"左" if q.row.left else "右"],26)
-	_txt(batter+Vector2(20,80),"集中   "+("不限" if q.exercise else str(s.focus[q.pitch_side]))+"     "+key("Esc","Menu")+"   暂停",20,MINT)
+	_txt(batter+Vector2(20,80),"集中   "+("关闭" if not q.allow_focus else "不限" if q.exercise else str(s.focus[q.pitch_side]))+"     "+key("Esc","Menu")+"   暂停",20,MINT)
 	var stamina: float = _pitch_values().stamina
 	_panel(Rect2(pitcher,Vector2(353,102)),DARK)
-	_txt(pitcher+Vector2(20,40),"%s   ·   %s投    %d 球"%[q.pitcher_row.name,"左" if q.pitcher_row.left else "右",s.pitch_count[1-q.pitch_side]],25)
-	draw_line(pitcher+Vector2(21,75),pitcher+Vector2(201,75),MUTED,11)
-	draw_line(pitcher+Vector2(21,75),pitcher+Vector2(21+180*stamina,75),GOLD if stamina<.3 else MINT,11)
-	_txt(pitcher+Vector2(227,82),"体力 %.0f%%"%(stamina*100),20)
+	if q.derby:
+		_txt(pitcher+Vector2(20,40),"发球机    ·    四缝线",25)
+		_txt(pitcher+Vector2(20,80),"%.1f km/h    出区自动重投"%(q.pitch.launch.length()*3.6),21,MINT)
+	else:
+		_txt(pitcher+Vector2(20,40),"%s   ·   %s投    %d 球"%[q.pitcher_row.name,"左" if q.pitcher_row.left else "右",s.pitch_count[1-q.pitch_side]],25)
+		draw_line(pitcher+Vector2(21,75),pitcher+Vector2(201,75),MUTED,11)
+		draw_line(pitcher+Vector2(21,75),pitcher+Vector2(21+180*stamina,75),GOLD if stamina<.3 else MINT,11)
+		_txt(pitcher+Vector2(227,82),"体力 %.0f%%"%(stamina*100),20)
 	if q.batting:
 		if waiting:
 			_btn(Vector2(mid-188,bottom-193),376,76,"enter",key("Enter","A")+"     准备打击",false,26,true)
 		elif d.rhythm:
 			_timing()
-		_tag(Vector2(mid,bottom-50),key("左键  普通    右键  强挥    %s  短打    %s  集中"%[game.key_name("bunt",false),game.key_name("focus",false)],"A  普通    %s  强挥    LB  短打    LT  集中"%game.key_name("power",true)),PALE,22)
+		var instructions := key("左键  普通    右键  强挥    %s  短打"%game.key_name("bunt",false),"A  普通    %s  强挥    LB  短打"%game.key_name("power",true))
+		if q.allow_focus: instructions += "    "+key(game.key_name("focus",false),"LT")+"  集中"
+		_tag(Vector2(mid,bottom-50),instructions,PALE,22)
 	elif d.state==Drill.SELECT:
 		var p := Vector2(left.x if q.pitcher_row.left else right.x-386,left.y+267)
 		_panel(Rect2(p,Vector2(386,333)),DARK)
@@ -341,7 +355,7 @@ func _verdict() -> void:
 	_txt(p+Vector2(580,50),"%s     %.1f km/h"%[Pitch.LABELS[q.pitch.kind],q.pitch.launch.length()*3.6],23,MINT)
 	_type(p+Vector2(29,104),note,23,PALE,false,887)
 	if screen_name=="pitch_result":
-		var prompt := "终场" if s.finished else "换边" if q.change_ends() else "下一球"
+		var prompt := "挑战结算" if q.result.size() else "终场" if s.finished else "换边" if q.change_ends() else "下一球"
 		_btn(p+Vector2(29,148),335,70,"next_ball",key("Enter","A")+"    "+prompt,false,24,true)
 		_txt(p+Vector2(408,193),"%s    %d    –    %d    %s"%[s.teams[0],s.score[0],s.score[1],s.teams[1]],28,PALE)
 	else:
@@ -351,7 +365,7 @@ func _change() -> void:
 	_shade()
 	var p := Vector2(mid-560,size.y*.5-170)
 	_panel(Rect2(p,Vector2(1120,340)),NIGHT,19)
-	_txt(p+Vector2(560,82),["一","二","三"][s.inning-1]+"局"+("上半" if s.side==0 else "下半")+"   ·   "+s.teams[s.side]+"进攻",37,MINT,true)
+	_txt(p+Vector2(560,82),(_inning(s.inning))+"局"+("上半" if s.side==0 else "下半")+"   ·   "+s.teams[s.side]+"进攻",37,MINT,true)
 	_txt(p+Vector2(560,190),"%s     %d    –    %d     %s"%[s.teams[0],s.score[0],s.score[1],s.teams[1]],61,PALE,true)
 	_row(p.y+230,300)
 
@@ -377,7 +391,7 @@ func _box_score() -> void:
 	var p := Vector2(mid-813,123)
 	_panel(Rect2(p,Vector2(1626,822)),NIGHT,18)
 	_txt(p+Vector2(62,92),"逐局成绩",51)
-	_txt(p+Vector2(1124,85),("入门" if f.settings.easy else "标准")+"    ·    三局快速赛",24,MINT)
+	_txt(p+Vector2(1124,85),("强校" if f.settings.strong else "入门" if f.settings.easy else "标准")+("    ·    特色三局" if q.features else "    ·    三局快速赛"),24,MINT)
 	var headings := ["一","二","三","得分","安打","保送","三振","投球"]
 	for i in headings.size():
 		_txt(p+Vector2(360+i*152,187),headings[i],24,FOAM,true)
@@ -397,7 +411,7 @@ func _box_score() -> void:
 	_type(p+Vector2(279,498),_headline(e),30,PALE,false,1230)
 	_type(p+Vector2(64,581),_detail(e),24,MINT,false,1450)
 	_txt(p+Vector2(63,647),"练习会使用原球路，练习成绩单独记录。",22,SUB)
-	_row(842,287,71)
+	_row(842,256 if game.items().size()>5 else 287,71)
 
 func _headline(e: Dictionary) -> String:
 	return "%d 局%s    第 %d 球     %s  对  %s     %s"%[e.before.inning,"上" if e.side==0 else "下",e.pitch,e.pitcher_name,e.batter_name,CALL.get(e.call,e.call)]
@@ -438,7 +452,7 @@ func _records() -> void:
 				else:
 					_diamond(pos,10,PALE,3)
 			_txt(at+Vector2(0,151),("投前    " if side==0 else "判定后    ")+"%d – %d"%st.score,25,PALE,true)
-	_row(793,290)
+	_row(793,238)
 
 func _training_stats() -> void:
 	_shade()

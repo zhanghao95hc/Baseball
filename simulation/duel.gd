@@ -135,13 +135,19 @@ func continue_free() -> void:
 		first = false
 		ready_pitch()
 
+func pitch_effects(_power: float) -> Dictionary:
+	return {}
+
+func swing_effects(_action: int) -> Dictionary:
+	return {}
+
 func throw_ball() -> void:
 	if not batting:
 		prior = brain.anticipate()
 	pitch = Pitch.new()
 	var stamina: float = match_state.stamina[1-match_state.side]/(70+.6*pitcher_row.endurance)
 	pitch.execute(origin,repertoire[kind],locked,power,reading,rng.randi(),stamina,
-		pitcher_row.control,pitcher_row.spin,pitcher_row.left,pitcher_row.vmax)
+		pitcher_row.control,pitcher_row.spin,pitcher_row.left,pitcher_row.vmax,pitch_effects(power))
 	_begin()
 
 func _observe() -> void:
@@ -167,7 +173,7 @@ func _offer(action: int, at: float, point: Vector3) -> void:
 	if horizontal and batting and action!=Swing.BUNT:
 		point.x = lerpf(point.x,pitch.contact.x,.25)
 	swing.evaluate(action,at,point,pitch.contact_time,pitch.contact,pitch.incoming,
-		row.left,row.contact,row.power,row.eye,assist and batting)
+		row.left,row.contact,row.power,row.eye,assist and batting,swing_effects(action))
 
 func concentrate(down: bool) -> void:
 	if not down or allow_focus:
@@ -186,6 +192,8 @@ func _resolve() -> void:
 	resolved = true
 	var packet := ump.ticket(Feed.ACTIONS[swing.mode],Feed.info(pitch,swing))
 	packet.focus = focus.used
+	packet.cost *= pitch.effort
+	packet.steal = live.thief!=0
 	if swing.hit:
 		path = Flight.new()
 		path.launch(pitch.contact,swing.exit_speed,swing.elevation,swing.rpm,swing.spray)
@@ -195,6 +203,9 @@ func _resolve() -> void:
 			# Hold until touch, just as for the human-controlled version.
 			live.runners.select(3)
 			live.runners.command(true,0)
+		ruling = live.result
+	elif live.thief:
+		live.catch_steal(pitch,swing,packet)
 		ruling = live.result
 	else:
 		ruling = ump.submit(packet,Feed.observations(pitch,swing,null))
@@ -219,8 +230,8 @@ func advance(seconds: float) -> void:
 				_resolve()
 	if not resolved:
 		return
-	if path:
-		while live.result.status=="live" and (live.tick+1)*Flight.DT<=t-pitch.contact_time+.0000001:
+	if path or live.steal_play:
+		while live.result.status=="live" and (live.tick+1)*Flight.DT<=t-live.start+.0000001:
 			live.step()
 		ruling = live.result
 	if ruling.status=="live":

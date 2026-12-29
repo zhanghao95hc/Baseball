@@ -1,9 +1,9 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://stadium.tscn" id="1"]
-[ext_resource type="Script" path="res://game.gd" id="2"]
+[ext_resource type="Script" path="res://showcase.gd" id="2"]
 [ext_resource type="Script" path="res://actors/live_lineup.gd" id="3"]
-[ext_resource type="Script" path="res://ui/game.gd" id="4"]
+[ext_resource type="Script" path="res://ui/showcase.gd" id="4"]
 
 [node name="Qingxi" instance=ExtResource("1")]
 script = ExtResource("2")
