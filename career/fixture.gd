@@ -224,6 +224,22 @@ func receipt() -> Dictionary:
 	var s := match_state
 	if not s.finished: return {}
 	var point := ump.book.turning_point()
+	var last := []
+	var first_scorer := ""
+	var first_side := -1
+	var notes := ump.book.history()
+	for entry in notes:
+		if entry.scorers.size() and first_scorer=="":
+			first_side = entry.side
+			first_scorer = s.players[entry.scorers[0]].name
+	# The scene concerns Hayashikawa's own delivery, even when the other
+	# school pitched in the final half-inning.
+	var from_mound := notes.filter(func(e): return e.pitcher==19)
+	for entry in from_mound.slice(maxi(0,from_mound.size()-3)):
+		last.append({"pitch":entry.pitch,"kind":entry.kind,"pos":entry.location,"call":entry.call,
+			"batter":entry.batter_name,"pitcher":entry.pitcher_name,"id":entry.pitcher})
+	var finale: bool = season.official(season.d.turn) and (s.winner==0 or season.d.turn==14)
+	var retry := Clips.pack(recorded[last.back().pitch-1].tape) if finale and 13 in appearances and last.size() else {}
 	var involved: Array = [point.batter,point.pitcher]+point.scorers
 	for out in point.outs: involved.append(out.id)
 	var tape_of_play: Tape = recorded[point.pitch-1].tape
@@ -235,4 +251,5 @@ func receipt() -> Dictionary:
 	return {"id":s.game_id,"finished":true,"winner":s.winner,"score":s.score.duplicate(),
 		"lines":s.lines.duplicate(true),"hits":ump.book.teams[1].H,"strikeouts":ump.book.teams[1].K,
 		"total":s.version,"teams":ump.book.teams.duplicate(true),"people":ump.book.people.duplicate(true),
-		"appearances":appearances.duplicate(),"changes":substitutions.duplicate(true),"moment":moment,"clip":Clips.pack(tape_of_play)}
+		"appearances":appearances.duplicate(),"changes":substitutions.duplicate(true),"moment":moment,
+		"walkoff_batter":notes.back().batter_name,"walkoff":notes.back().walkoff,"first_scorer":first_scorer,"first_side":first_side,"last_pitches":last,"final_pitch":retry,"clip":Clips.pack(tape_of_play)}

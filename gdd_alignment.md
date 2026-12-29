@@ -2,9 +2,9 @@
 
 设计依据为 [GDD v1.0](GDD.md)，记录起点为 2026-12-29。本文件只记录实际状态。阶段范围和验收条件见 [H6](GDD.md#h6)。
 
-**当前进度**　[P6a 校队生涯](docs/p6a/README.md) 已在本地接入[启动球场](启动球场.cmd)。第一学年 24 回合可结算，涵盖排阵、招新、成长、三局练习赛、九局淘汰赛、临场接管与毕业相册。真人手感和实体手柄待测。
+**当前进度**　[P6b 三年生涯](docs/p6b/README.md) 已在本地接入[启动球场](启动球场.cmd)。三学年 72 回合可结算，可查往届战报、兑现专项传承、读写三个手动档及迁移 P6a 存档。真人手感和实体手柄待测。
 
-**已推送的阶段基线**　P5 对应 [6f9b498548f8692e6dbb24376ba5e244c2af84cf](https://github.com/zhanghao95hc/Baseball/commit/6f9b498548f8692e6dbb24376ba5e244c2af84cf)，已核对 origin/main 和本地 HEAD 一致。P4 对应 [aa2a8165d251a3d910b96a348f6e2776780f1aaa](https://github.com/zhanghao95hc/Baseball/commit/aa2a8165d251a3d910b96a348f6e2776780f1aaa)，推送后已核对远端 main。P3 对应 [ebc326da2e866bca7d71378b0dd926b09517d562](https://github.com/zhanghao95hc/Baseball/commit/ebc326da2e866bca7d71378b0dd926b09517d562)，推送后通过 `git ls-remote origin refs/heads/main` 核对。可单独[启动攻防](启动攻防.cmd)、[查看判例](查看判例.cmd)或[观看 P3 实机预览](output/p3/Qingxi-P3.mp4)。
+**已推送的阶段基线**　P6a 对应 [4831bd280ac6e5d6019b23136b7e32374ae46e3b](https://github.com/zhanghao95hc/Baseball/commit/4831bd280ac6e5d6019b23136b7e32374ae46e3b)，推送后已用 `git ls-remote` 核对远端 main。P5 对应 [6f9b498548f8692e6dbb24376ba5e244c2af84cf](https://github.com/zhanghao95hc/Baseball/commit/6f9b498548f8692e6dbb24376ba5e244c2af84cf)，推送时已核对 origin/main 和本地 HEAD 一致。P4 对应 [aa2a8165d251a3d910b96a348f6e2776780f1aaa](https://github.com/zhanghao95hc/Baseball/commit/aa2a8165d251a3d910b96a348f6e2776780f1aaa)，推送后已核对远端 main。P3 对应 [ebc326da2e866bca7d71378b0dd926b09517d562](https://github.com/zhanghao95hc/Baseball/commit/ebc326da2e866bca7d71378b0dd926b09517d562)，推送后通过 `git ls-remote origin refs/heads/main` 核对。可单独[启动攻防](启动攻防.cmd)、[查看判例](查看判例.cmd)或[观看 P3 实机预览](output/p3/Qingxi-P3.mp4)。
 
 | 阶段 | 对照章节 | 首批检查 | 实施状态 |
 | --- | --- | --- | --- |
@@ -15,7 +15,7 @@
 | P4 可玩 Demo | [A2 至 A3](GDD.md#a2)、[E2](GDD.md#e2)、[G1 至 G4](GDD.md#g1)、[H2](GDD.md#h2) | T05、T06，整场回归及 H5 调校 | [可玩路径和结果](docs/p4/README.md)，自动输入通过，玩家与硬件验收待测 |
 | P5 特色 | [E3 至 E4](GDD.md#e3)、[F5 至 F6](GDD.md#f5)、[G2](GDD.md#g2) | T09、T10，开放功能逐项试玩 | [模拟与主入口实机记录](docs/p5/README.md)，玩家试玩待测 |
 | P6a 校队 | [E1](GDD.md#e1)、[F1 至 F3](GDD.md#f1) | T11，完整学年 | [校队与实机记录](docs/p6a/README.md)，T11 和一学年主场景自动输入通过 |
-| P6b 三年 | [F1 至 F4](GDD.md#f1)、[H2](GDD.md#h2) | T12、T13，72 回合与存档恢复 | 未开始 |
+| P6b 三年 | [F1 至 F4](GDD.md#f1)、[H2](GDD.md#h2) | T12、T13，72 回合与存档恢复 | [三年生涯与实机记录](docs/p6b/README.md)，三年首轮出局、自动补招、结局和迁移通过 |
 | P6c 内容 | [E3](GDD.md#e3)、[F4](GDD.md#f4) | 角色分支、赛事阵容、毕业档案 | 未开始 |
 | P6d 远征 | [F6](GDD.md#f6) | T14，五站奖励与下一轮隔离 | 未开始 |
 
@@ -46,6 +46,10 @@
 | 2026-12-30 | P6a · E1、F2、T11 | [两次抛球](docs/p6a/tired.jpg)后夏野击球 50、余 2 经验、疲劳 64。[加恢复](docs/p6a/train.jpg)后赛前疲劳 40，空闲回合结束 28。[模拟记录](docs/p6a/simulation.json)含临场换人、代跑、守位与出场收益 | 未统计长期养成平衡和大样本赛季分布 |
 | 2026-12-30 | P6a · F1、C5、G1 | 通过启动脚本运行[主场景](docs/p6a/runtime.json)，完成第一学年。[指定投手](docs/p6a/critical.jpg)与[预约接管](docs/p6a/manual.jpg)可进入手动。两场正式赛分别打到第 14 和第 12 局。[赛历与战报](docs/p6a/calendar.jpg)保留淘汰后训练与秋季练习赛 | 全国夺冠和其余淘汰轮次使用隔离的赛果输入检查，未声称实机打赢全国赛 |
 | 2026-12-30 | P6a · F3、H2 | [交接](docs/p6a/handover.jpg)、[毕业相册](docs/p6a/album.jpg)、[学年总结](docs/p6a/closed.jpg)，另查校队档校验、备份、写入中断、未知版本保护及读取已结算赛果 | 本轮为单学年自动档。跨年奖励兑现、三个手动槽与迁移留在 P6b |
+| 2026-12-30 | P6b · F1 至 F3、T12 | [主场景输入](docs/p6b/runtime.json)跳过全部自选招募，连续三年地区首战落败。秋季分别在队 11、9、9 人，后两年[补入 3 人](docs/p6b/rescued2.jpg)与[补入 6 人](docs/p6b/rescued3.jpg)。连续完成 72 回合、三届毕业、[结局](docs/p6b/graduation3.jpg)与手动档重读 | 9 场逐球自动比赛，三年全胜另用 27 份固定赛果验证晋级与校史 |
+| 2026-12-30 | P6b · F3、F4 | 第一学年白石把暗号本交给风间，次年[首次捕手研判](docs/p6b/carry.jpg)共 20 经验。已查[末球](docs/p6b/mail.jpg)、[记分簿](docs/p6b/pitch_log.jpg)、同球练习、[约定](docs/p6b/promise.jpg)、[搭档合照](docs/p6b/photo.jpg)、[雨棚下的宫泽](docs/p6b/shelter.jpg)和[往届记录](docs/p6b/history.jpg) | 只覆盖本阶段的事件条件与样例，六人完整分支、对手阵容与对白复查在 P6c |
+| 2026-12-30 | P6b · H2、T13 | [隔离测试](docs/p6b/simulation.json)覆盖重复结算、三个独立手动档、写入中断、主档损坏、双档损坏、未知版本保护与旧档迁移。另用 P6a 实机验收档副本从第一年毕业读到第二年，核对原件与保留副本 SHA-256 一致 | 断写由不完整临时文件和截断主档模拟，未做物理断电试验 |
+| 2026-12-30 | P6b · E1、F1、H2 | 从 P6a 毕业档[续玩两年](docs/p6b/continued.json)，13 场共 2,734 球。修复在场外野手轮到先发时双投手占位的问题，从第三年第 10 回合以及第一届毕业两处分别复跑到结局 | 逐球无窗口自动比赛，未做真人接管后续玩两年的测试 |
 
 ## 偏差与后续更新
 
@@ -60,3 +64,5 @@ P3 的 [末局攻防](live.tscn) 是独立练习入口，训练场的准备和�
 P5 的 F5 末题要求宫泽能凭真实击球完成代打满贯。按 E3 力量 59、默认配球和原 B3 强挥参数扫描，中外野方向无法越过 120 米外墙。本轮只在五道挑战中对双方强挥增加 4Q 米每秒的起始调参量，仍受 48 米每秒上限和实际墙高约束。标准与特色快速赛、训练、全垒打大赛都沿用原 B3。该调整需后续平衡验证，未改写 GDD。挑战沿用 P3 的历史局分表示，开局已有分数记入首局，不虚构前面各球的打席。
 
 P6a 校队固定青汐后攻。地区和全国对手使用 E2 能力模板、固定年度抽签和投手差异，按 F1 只登记青汐实际打过的比赛。完整对手阵容与六人故事留到 P6c。当前开启被动特长，生涯觉醒条件尚未接入。传承写入下一学年的专项和 10 点经验凭据，P6a 停在毕业总结。未改动 GDD。
+
+P6b 继续使用同一裁判和年度对手模板。三年结局优先引用真实再见球，缺失时记录最早得分的一方。迁移遇到 P6a 未保存的末球轨迹、既往对白和得分者时保留文字战报，不补造细节。三年级交接后若无人可接棒则入柜，第三届的赠言保存在相册，生涯止于第 72 回合。P6c、P6d 未开启。

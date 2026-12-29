@@ -1,0 +1,46 @@
+{
+  "T12": {
+    "autumn_members": [
+      11,
+      9,
+      9
+    ],
+    "days": 72,
+    "fills": 9,
+    "games": 9,
+    "graduations": [
+      5,
+      5,
+      6
+    ]
+  },
+  "T13": {
+    "current": "P6b-1",
+    "previous": "P6a-1",
+    "protected": true,
+    "slots": 3,
+    "upgraded_year": 2
+  },
+  "champion": {
+    "autumn_members": [
+      17,
+      19,
+      10
+    ],
+    "days": 72,
+    "fills": 0,
+    "games": 27,
+    "graduations": [
+      5,
+      5,
+      14
+    ]
+  },
+  "checks": 3429,
+  "errors": [],
+  "gift": {
+    "after": 30,
+    "base": 0,
+    "left": 0
+  }
+}

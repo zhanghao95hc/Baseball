@@ -8,7 +8,7 @@ const CLAY := Color("b3442b")
 const TITLES := {"club_home":"校队手记","club_train":"分组训练","club_players":"队员档案",
 	"club_hand":"学长传承","club_album":"毕业相册","club_line":"先发与守位","club_calendar":"赛历与战报",
 	"club_meeting":"部室交流","club_confirm":"训练确认","club_before":"赛前准备","club_auto":"比赛实况","club_break":"暂停模拟",
-	"club_report":"赛后战报","club_closed":"学年总结","club_replace":"新学年存档","club_emergency":"紧急补招"}
+	"club_report":"赛后战报","club_closed":"学年总结","club_replace":"重开三年生涯","club_emergency":"紧急补招"}
 var yr: Year
 var data: Dictionary
 var focus_id := ""
@@ -39,13 +39,14 @@ func _draw_page() -> void:
 func _desk() -> void:
 	var title: String = TITLES.get(screen_name,"春季招新" if data.phase=="spring" else "秋季补招")
 	if screen_name=="club_line" and game.fixture: title = "临场换人"
+	title = _desk_title(title)
 	_shade()
 	_panel(Rect2(96,54,1728,899),Color("072432f9"),19)
 	_panel(Rect2(96,54,14,899),SEA,6)
 	_mark(Vector2(179,131),.85)
 	_txt(Vector2(244,106),"青 汐 高 中     /     野 球 部",19,MINT)
 	_txt(Vector2(239,169),title,51)
-	_txt(Vector2(750,111),"第一学年     /     "+Year.SEASONS[yr.period()]+"     /     "+Year.TIMES[data.turn-1],25)
+	_txt(Vector2(750,111),Year.year_name(data.year)+"     /     "+Year.SEASONS[yr.period()]+"     /     "+Year.TIMES[data.turn-1],25)
 	_txt(Vector2(1691,111),"%02d   /   24"%data.turn,25,SUN,true)
 	for i in 24:
 		var x := 750+i*43
@@ -54,7 +55,9 @@ func _desk() -> void:
 		_txt(Vector2(x+19,158),str(i+1),19,NIGHT if on else PALE if i+1<=data.turn else SUB,true)
 	_rule(Vector2(150,199),1628)
 	_footer()
-	_txt(Vector2(1567,1020),"青汐校队    /    学年自动存档",18,SUB,true)
+
+func _desk_title(title: String) -> String:
+	return title
 
 func _ink(x: float,y: float,what: String,px := 24,tint := PEN,w := 0.0) -> void:
 	_type(Vector2(x,y),what,px,tint,false,w)
@@ -80,7 +83,8 @@ func _overview() -> void:
 	var t := yr.upcoming() if not closed else 0
 	_txt(Vector2(150,260),"管理席" if not before else "比赛设置",28,MINT)
 	_txt(Vector2(494,260),"%d 人在队"%data.members.size(),21,SUB,true)
-	_list(Vector2(149,284),423,62,8)
+	var rows: Array = game.body_items()
+	for i in rows.size(): _choice(rows[i],Vector2(149,284+i*70),423,62,rows[i]==focus_id)
 	if closed:
 		_summary()
 		return
@@ -98,7 +102,7 @@ func _overview() -> void:
 	_notes(1386,229,391,"毕业名单  /  "+("已退队" if data.seniors.size() else "九月退队"))
 	var seniors := yr.seniors()
 	_ink(1410,349,_names(seniors.slice(0,3)),29,PEN,339)
-	_ink(1410,400,_names(seniors.slice(3)),29,PEN,339)
+	_ink(1410,400,_names(seniors.slice(3,6))+("  等 %d 人"%seniors.size() if seniors.size()>6 else ""),29,PEN,339)
 	_ink(1410,462,"已结对 %d 人"%data.partners.size() if data.seniors.size() else "提前培养接棒队员",21,CLAY,340)
 	_panel(Rect2(613,521,1164,190),DEEP,10)
 	_txt(Vector2(645,571),yr.event(),29,MINT)
@@ -129,10 +133,10 @@ func _pitches(pitches: Array) -> String:
 func _summary() -> void:
 	_panel(Rect2(613,229,1164,684),PAPER,12)
 	_ink(654,303,"三月下旬    /    毕业仪式",28,SEA)
-	_ink(651,397,"青汐高中     第一学年",55,PEN,1060)
+	_ink(651,397,"青汐高中     "+Year.year_name(data.year),55,PEN,1060)
 	var finish: String = "全国冠军" if data.national==4 else Year.STAGES.get(data.defeat,"夏季赛")+"止步"
 	var heads := ["战绩","培养","传承"]
-	var lines := [finish+"    ·    正式赛 %d 胜    %d 安打"%[data.wins,data.hits],"全队能力提升 %d 点    ·    %d 名在队生升年级"%[data.training_gain,data.members.size()],"五人毕业    ·    %d 人接棒    ·    %d 件物品入柜"%[data.bonus.size(),data.cabinet.size()]]
+	var lines := [finish+"    ·    正式赛 %d 胜    %d 安打"%[data.wins,data.hits],"全队能力提升 %d 点    ·    %d 名在队生升年级"%[data.training_gain,data.members.size()],"%d 人毕业    ·    %d 人接棒    ·    %d 件物品入柜"%[data.seniors.size(),data.partners.size(),data.cabinet.size()]]
 	for i in 3:
 		var y := 515+101*i
 		draw_line(Vector2(657,y-61),Vector2(1731,y-61),LINEN,2)
@@ -211,7 +215,7 @@ func _students() -> void:
 		if recruit: _recruit_card(p)
 		else: _career_card(p)
 	var actions := []
-	for id in game.items():
+	for id in game.body_items():
 		if id not in ["prev_page","next_page","slot","course_type"] and not id.begins_with("person_"): actions.append(id)
 	_action_row(actions,842,842,935)
 
@@ -236,7 +240,7 @@ func _career_card(p: Dictionary) -> void:
 		var entry: Dictionary = p.log[-1-i]
 		var where := "代打" if entry.role=="PH" else Year.role_name(entry.role)
 		var result := "投 %d 球"%entry.pitches if entry.role=="P" else "%d 打席   %d 安打"%[entry.pa,entry.hits]
-		_ink(879,652+i*43,"%s    对 %s    %d – %d     %s     %s     经验 +%d"%[Year.STAGES[entry.turn],entry.opponent,entry.score[1],entry.score[0],where,result,entry.xp],22,PEN,852)
+		_ink(879,652+i*43,"第%d年  %s    对 %s    %d – %d     %s     %s     经验 +%d"%[entry.year,Year.STAGES[entry.turn],entry.opponent,entry.score[1],entry.score[0],where,result,entry.xp],22,PEN,852)
 	_ink(879,790,"正式名单  %d / 16    ·    "%data.registered.size()+("可在六月调整登记" if data.turn<=6 else "本届登记已结束"),21,CLAY,852)
 
 func _work_card(p: Dictionary) -> void:
@@ -265,7 +269,12 @@ func _work_card(p: Dictionary) -> void:
 	elif kind==9: _ink(879,634,"恢复不占训练次数，可在多个时段休息。",24,SEA,858)
 	else: _ink(879,634,"本组已用于追加考察。",24,SEA)
 	_ink(879,696,"本组    经验 +%d    疲劳 %+d       已排 %d / 2 次训练"%[Year.XP[kind],Year.LOAD[kind],yr.workload(p.id)],22,CLAY,848)
-	_ink(879,762,"选姓名加入或移出。建议分组将重排三组，保留考察时段。",21,PEN,855)
+	_ink(879,762,_work_note(p),21,PEN,855)
+
+func _work_note(p: Dictionary) -> String:
+	if not data.bonus.has(p.id): return "选姓名加入或移出。建议分组将重排三组，保留考察时段。"
+	var bonus: Dictionary = data.bonus[p.id]
+	return "传承    "+yr.player(bonus.from).name+"  /  "+Year.COURSES[bonus.type]+("    本回合兑现 +10 经验" if yr.training_bonus(p.id)>=0 else "    本学年首次训练 +10 经验")
 
 func _gift_card(p: Dictionary) -> void:
 	var kind := yr.handover(p.id)
@@ -273,7 +282,7 @@ func _gift_card(p: Dictionary) -> void:
 	_ink(879,402,Year.ARTICLE[kind],39,PEN,846)
 	_ink(879,469,"「"+Year.NOTES[kind]+"」",29,SEA,844)
 	var who: int = data.partners.get(p.id,{}).get("to",0)
-	var words: String = yr.player(who).name+"    /    "+Year.COURSES[kind]+"    下年度首训 +10 经验" if who else "暂无接棒人，物件将留在队史陈列柜"
+	var words: String = yr.player(who).name+"    /    "+Year.COURSES[kind]+("    下年度首训 +10 经验" if data.year<3 else "    赠言留在相册") if who else "物件留在队史陈列柜"
 	_ink(879,539,words,24,CLAY,850)
 	if p.log.size():
 		var last: Dictionary = p.log.back()
@@ -410,8 +419,8 @@ func _confirmation() -> void:
 		_ink(199,738,note,25,CLAY,1510)
 	elif screen_name=="club_replace":
 		_ink(208,391,"重新开始第一学年？",48,CLAY)
-		_ink(208,507,"确认会替换现有校队进度、学年战报和毕业相册。",31,PEN,1491)
-		_ink(208,603,"取消可继续查看本届记录。",26,SEA)
+		_ink(208,507,"将替换自动档。保留手动档、设置和已读故事索引，重新招募队员。",31,PEN,1491)
+		_ink(208,603,"选择取消可回到原进度。建议先写入手动档。",26,SEA)
 	else:
 		_ink(208,391,"补招  /  "+Year.role_name(yr.emergency_need()),44,PEN)
 		_ink(208,507,"普通社员    各项能力 40。投手球速 120 km/h，会投四缝线与变速球。",26,SEA,1488)
@@ -449,7 +458,7 @@ func _moment(e: Dictionary) -> String:
 	return "%d 局    第 %d 球    %s 对 %s    %s    %d 人得分"%[e.inning,e.pitch,e.pitcher,e.batter,CALL.get(e.call,e.call),e.runs]
 
 func _receipt() -> void:
-	var g: Dictionary = data.games[game.selection]
+	var g: Dictionary = game.past_game() if screen_name=="club_old_game" else data.games[game.selection]
 	var outcome := "平局" if g.winner<0 else "胜利" if g.winner==1 else "落败"
 	_score_card(g.opponent,g.score,"%s     /     %s     /     %d 局     ·     %d 球     ·     %d 次换人"%[g.title,outcome,g.lines.size(),g.total,g.changes.size()])
 	_panel(Rect2(150,408,1627,268),DEEP,8)
@@ -471,7 +480,8 @@ func _receipt() -> void:
 			_txt(Vector2(x,551+side*76),str([line.R,line.H,line.BB,line.K][i]),29,SUN if i==0 else PALE,true)
 	_rule(Vector2(198,490),1528)
 	_ink(158,736,"转折球    "+_moment(g.moment),26,SUN,1576)
-	var note: String = data.review if g.turn==data.defeat else "本场正式出赛每人获得 4 点专项经验。" if yr.official(g.turn) else "练习赛只累计出场记录与疲劳。"
+	var history: Dictionary = yr.season(g.year)
+	var note: String = history.review if g.turn==history.defeat else "本场正式出赛每人获得 4 点专项经验。" if yr.official(g.turn) else "练习赛只累计出场记录与疲劳。"
 	if data.phase=="report" and data.turn_gain.size(): note += "    "+"    ".join(data.turn_gain.slice(0,2))
 	_ink(158,794,note,23,SUB,1599)
-	_row(843,310)
+	_row(843,minf(310.,1580./game.items().size()))

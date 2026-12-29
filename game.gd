@@ -63,11 +63,12 @@ func _ready() -> void:
 		set_physics_process(false)
 		return
 	get_tree().auto_accept_quit = false
+	var p6b := "--p6b-qa" in args
 	var p6a := "--p6a-qa" in args
 	var p5 := "--p5-qa" in args
-	qa = p6a or p5 or "--p4-qa" in args or "--p4-soak" in args
+	qa = p6b or p6a or p5 or "--p4-qa" in args or "--p4-soak" in args
 	testing = qa
-	profile = Profile.new("res://.p6a-captures/profile.json" if p6a else "res://.p5-captures/profile.json" if p5 else "res://.p4-captures/p4-bench.json" if qa else "")
+	profile = Profile.new("res://.p6b-captures/profile.json" if p6b else "res://.p6a-captures/profile.json" if p6a else "res://.p5-captures/profile.json" if p5 else "res://.p4-captures/p4-bench.json" if qa else "")
 	opt = profile.values if qa else profile.load_values()
 	if qa and not p5: opt.replays = false
 	pad = opt.input==1
@@ -95,7 +96,7 @@ func _ready() -> void:
 	if profile.warning!="":
 		tell(profile.warning)
 	if qa:
-		var probe: Node = load("res://tests/p6a_runtime.gd" if p6a else "res://tests/p5_runtime.gd" if p5 else "res://tests/p4_runtime.gd").new()
+		var probe: Node = load("res://tests/p6b_runtime.gd" if p6b else "res://tests/p6a_runtime.gd" if p6a else "res://tests/p5_runtime.gd" if p5 else "res://tests/p4_runtime.gd").new()
 		add_child(probe)
 		probe.call_deferred("run",self,"--p4-soak" in args)
 

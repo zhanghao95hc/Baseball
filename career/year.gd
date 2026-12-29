@@ -1,5 +1,5 @@
-## F1 to F3. Turn confirmation and game receipts are separate commits.
-extends "res://career/team.gd"
+## F1 to F4. Turn confirmation and game receipts are separate commits.
+extends "res://career/chronicle.gd"
 const GOALS := ["打出正式赛首安","地区夺冠","全国夺冠"]
 const MODES := ["全程操控","关键打席","自动比赛"]
 const SCHOOLS := ["白岬","北川","松浦","潮见","城东","赤坂","绿丘","星陵","柏原","清泉","苍山","西岭","澄海","银杏","港南","东云","宁岛","杉森","阳台","松崎","深川","千鹤"]
@@ -9,11 +9,18 @@ const TIMES := ["四月上旬","四月下旬","五月上旬","五月下旬","六
 const STAGES := {4:"春季练习赛",7:"地区八强",8:"地区半决赛",9:"地区决赛",11:"全国十六强",12:"全国八强",13:"全国半决赛",14:"全国决赛",17:"秋季练习赛"}
 const SEASONS := ["春季招新","备战六月","地区大赛","全国大赛","秋季交接","冬训与毕业"]
 
-func start(source: int) -> void:
+func start(source: int, read_index := {}) -> void:
 	populate(source)
-	d.merge({"phase":"spring","turn":1,"mode":1,"goal":0,"regional":0,"national":0,"wins":0,
+	d.merge({"year":1,"origin_seed":source,"history":[],"shared":{},"mode":1,"serial":0,
+		"school_history":[],"events":[],"read_index":read_index.duplicate(),"targets":{},
+		"first_run":{},"last_walkoff":{},"first_pair":[],"first_gift":{},"photos":{},"fills":[]})
+	_begin_season(source)
+
+func _begin_season(source: int) -> void:
+	d.merge({"phase":"spring","turn":1,"seed":source,"goal":0,"regional":0,"national":0,"wins":0,
 		"defeat":0,"hits":0,"games":[],"messages":[],"training_gain":0,"yearbook":[],"fixtures":{},
-		"shared":{},"turn_gain":[],"schedule":{},"review":"","serial":0,"autumn":false,"first_hit":"","school_history":[]})
+		"turn_gain":[],"schedule":{},"review":"","autumn":false,"first_hit":"","seen":[],"picked":[],
+		"scouted":false,"archives":[],"partners":{},"seniors":[],"cabinet":[]},true)
 	# Draw the two knockout routes once. Later rounds choose from disjoint
 	# halves of the field. Only Qingxi's actual fixtures generate scores.
 	var random := RandomNumberGenerator.new()
@@ -29,7 +36,53 @@ func start(source: int) -> void:
 			var turn := (7 if n==7 else 11)+i
 			d.fixtures[turn] = group
 			d.schedule[turn] = group[random.randi_range(0,group.size()-1)]
-	d.messages = ["白石把暗号本摊在桌上。先给新同学留几个位置吧。"]
+	d.messages = ["白石把暗号本摊在桌上。先给新同学留几个位置吧。" if d.year==1 else "四月的第一场雨停了。新名单上，还有八个空格。"]
+
+func next_year() -> bool:
+	if d.phase!="closed" or d.year>=3: return false
+	var summary := {}
+	for k in ["year","seed","defeat","regional","national","wins","hits","goal","training_gain","schedule",
+			"partners","games","archives","seniors","yearbook","cabinet","first_hit","review","members"]:
+		summary[k] = d[k].duplicate() if d[k] is Array or d[k] is Dictionary else d[k]
+	d.history.append(summary)
+	for uid in d.pool: d.players.erase(uid)
+	d.pool.clear()
+	d.year += 1
+	var seed_value: int = d.origin_seed+104729*(d.year-1)
+	_begin_season(seed_value)
+	tryouts(seed_value,d.year)
+	_register_team()
+	d.serial += 1
+	return true
+
+func _register_team() -> void:
+	d.registered = d.order.duplicate()
+	for uid in d.members:
+		if d.registered.size()==16: break
+		if uid not in d.registered: d.registered.append(uid)
+	set_rotation(d.order[d.roles.find("P")])
+	if d.captain not in d.members: d.captain = 14 if d.members.has(14) else d.order[0]
+	if d.focus_id not in d.members: d.focus_id = d.captain
+
+func _retire() -> void:
+	d.seniors = seniors()
+	for uid in d.seniors: d.members.erase(uid)
+	d.registered = d.members.slice(0,16)
+	# A normal retirement frees places. Full-roster standby changes still
+	# require explicit confirmation via the supplemental recruitment screen.
+	var added := []
+	while emergency_need()!="" and d.members.size()<24:
+		if not supplement(false): break
+		var uid: int = d.members.back()
+		added.append(uid)
+		d.fills.append({"year":d.year,"uid":uid,"role":player(uid).main})
+	if not auto_line(d.members,19): return
+	_register_team()
+	var note := "白石把钥匙放在桌上。今天起，交给你们开门。" if 13 in d.seniors else "学长把钥匙放在桌上。今天起，交给你们开门。"
+	if added.size(): note = "自动补招 %d 人，已重排先发。新队长  %s"%[added.size(),player(d.captain).name]
+	d.messages.push_front(note)
+	post("retire",0,d.seniors,"九月的钥匙",note,"三年级退队，接棒名单已开放。",24)
+
 
 func period() -> int:
 	var t: int = d.turn
@@ -75,6 +128,8 @@ func goal_met() -> bool:
 func finish_recruit() -> void:
 	if d.phase not in ["spring","autumn"]: return
 	admit()
+	d.seen.clear()
+	d.scouted = false
 	if d.phase=="autumn": d.autumn = true
 	d.phase = "plan"
 	d.serial += 1
@@ -129,7 +184,7 @@ func schedule_meeting() -> String:
 	return "没有空闲时段，可在训练安排中调整"
 
 func season_id() -> String:
-	return "year1-%d-turn%d"%[d.seed,d.turn]
+	return "year%d-%d-turn%d"%[d.year,d.seed,d.turn]
 
 func pair_id(a: int,b: int) -> String:
 	return "%d/%d"%[mini(a,b),maxi(a,b)]
@@ -141,7 +196,9 @@ func bond(ids: Array, amount: int, counted: Dictionary) -> void:
 			var key := pair_id(a,b)
 			if amount==1: d.shared[key] = mini(2,d.shared.get(key,0)+1)
 			if counted.has(key): continue
-			d.pairs[key] = mini(10,d.pairs.get(key,0)+amount)
+			var old: int = d.pairs.get(key,0)
+			d.pairs[key] = mini(10,old+amount)
+			pair_progress(a,b,key,old,amount)
 			counted[key] = true
 
 func mentor_choices(senior: int) -> Array:
@@ -195,8 +252,10 @@ func set_starter(uid: int) -> void:
 	if place<0 or not d.registered.has(uid): return
 	var current: int = d.order.find(uid)
 	if current>=0:
-		d.roles[current] = d.roles[place]
-		d.roles[place] = "P"
+		# A two-way starter stays in his batting slot. The outgoing pitcher
+		# takes over that player's former position.
+		d.roles[place] = d.roles[current]
+		d.roles[current] = "P"
 	else: d.order[place] = uid
 
 func train_and_advance() -> String:
@@ -210,6 +269,10 @@ func train_and_advance() -> String:
 	for uid in d.members:
 		var after := preview(uid)
 		var before := player(uid)
+		var specialty := training_bonus(uid)
+		if specialty>=0:
+			d.turn_gain.append("%s  %s  传承 +10 经验"%[before.name,COURSES[specialty]])
+			d.bonus.erase(uid)
 		for j in STATS.size():
 			var k: String = STATS[j]
 			if after[k]!=before[k]:
@@ -227,6 +290,7 @@ func accept_game(receipt: Dictionary) -> bool:
 	if formal and receipt.winner<0: return false
 	var log: Dictionary = receipt.duplicate(true)
 	log.turn = d.turn
+	log.year = d.year
 	log.title = STAGES[d.turn]
 	log.opponent = d.schedule[d.turn]
 	d.games.append(log)
@@ -245,7 +309,7 @@ func accept_game(receipt: Dictionary) -> bool:
 				d.training_gain += 1
 				d.turn_gain.append("%s  %s  %d → %d"%[p.name,ATTR[STATS.find(stat)],before,p[stat]])
 		p.fatigue += 6+2*floori(pitches/10.)
-		p.log.append({"turn":d.turn,"opponent":log.opponent,"score":log.score,"role":role,
+		p.log.append({"year":d.year,"turn":d.turn,"opponent":log.opponent,"score":log.score,"role":role,
 			"pitches":pitches,"hits":numbers.get("H",0),"pa":numbers.get("PA",0),"xp":extra,"stat":stat})
 	if formal:
 		bond(log.appearances.keys(),2,{})
@@ -255,10 +319,11 @@ func accept_game(receipt: Dictionary) -> bool:
 			d.wins += 1
 			if d.turn<10: d.regional+=1
 			else: d.national+=1
-			if d.national==4: d.school_history.append("第一年  全国冠军  对 "+log.opponent)
+			if d.national==4: d.school_history.append(year_name(d.year)+"  全国冠军  对 "+log.opponent)
 		else:
 			d.defeat = d.turn
 			d.review = "复盘建议    "+("识球练习，练习放过边角球" if log.strikeouts>=3 else "抛球打击，寻找棒芯位置")
+	record_game(log,formal)
 	d.serial += 1
 	d.phase = "report"
 	return true
@@ -284,14 +349,7 @@ func _end_turn() -> void:
 	d.messages = d.turn_gain.duplicate()
 	if d.defeat==d.turn: d.messages.push_front(d.review)
 	if d.turn==10 and d.regional==3: d.messages.push_front("地区冠军。行李装好了，下一站是全国赛。")
-	if d.turn==14:
-		d.seniors = seniors()
-		for uid in d.seniors: d.members.erase(uid)
-		d.registered = d.members.slice(0,16)
-		if d.captain not in d.members: d.captain = 14 if d.members.has(14) else d.members[0]
-		if d.focus_id not in d.members: d.focus_id = d.captain
-		auto_line(d.members,19)
-		d.messages.push_front("白石把钥匙放在桌上。今天起，交给你们开门。")
+	if d.turn==14: _retire()
 	if d.turn==24:
 		_graduate()
 		d.phase = "closed"
@@ -312,18 +370,23 @@ func seniors() -> Array:
 	return ids
 
 func _graduate() -> void:
+	# Unused gifts expire in March. Awards for the new cohort are issued once.
+	d.bonus.clear()
 	for uid in d.seniors:
 		var p := player(uid)
 		var moments := []
-		for game in d.games:
-			if game.id in d.yearbook and uid in game.appearances and uid in game.moment.involved:
-				moments.append(game.moment.duplicate(true))
+		for season in d.history+[d]:
+			for game in season.games:
+				if game.id in season.yearbook and uid in game.appearances and uid in game.moment.involved:
+					moments.append(game.moment.duplicate(true))
 		var info := {"name":p.name,"number":p.number,"id":uid,"last":p.log.back().duplicate(true) if p.log.size() else {},
 			"clips":moments,"gift":ARTICLE[handover(uid)],"to":0}
 		if d.partners.has(uid):
 			var hand: Dictionary = d.partners[uid]
 			info.to = hand.to
-			d.bonus[hand.to] = {"from":uid,"type":hand.type,"note":NOTES[hand.type],"xp":10}
+			if d.first_gift.is_empty(): d.first_gift = {"year":d.year,"from":uid,"to":hand.to,"type":hand.type,"gift":info.gift}
+			if d.year<3: d.bonus[hand.to] = {"from":uid,"type":hand.type,"note":NOTES[hand.type],"xp":10}
 		else: d.cabinet.append(info.gift+" · "+p.name)
 		d.archives.append(info)
 	for uid in d.members: player(uid).grade += 1
+	post("graduate",0,d.seniors,"把名字留在这里","棒球部的钥匙只有一把，接下来轮到你们了。","%d 位毕业生的档案已封存。"%d.archives.size(),24)

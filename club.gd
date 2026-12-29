@@ -10,7 +10,7 @@ const CLUB_LABELS := {"meeting":"部室交流","try_drill":"安排这组训练",
 	"scheme":"比赛方式","focused":"指定球员","year_play":"开始比赛","apply_line":"确认阵容","best":"自动排阵",
 	"prev_page":"上一页","next_page":"下一页","slot":"时段","course_type":"项目","clear":"清空本组",
 	"ok":"确认","register":"变更登记","hand":"学长传承","handover":"接棒人","gift":"专项",
-	"next_turn":"回到校队","more_innings":"逐局翻页","stats":"本场记录","collect":"收藏转折球","album":"毕业相册","album_clip":"播放收藏","start_over":"新学年存档",
+	"next_turn":"回到校队","more_innings":"逐局翻页","stats":"本场记录","collect":"收藏转折球","album":"毕业相册","album_clip":"播放收藏","start_over":"重开三年生涯",
 	"leave_club":"保存回标题","review_year":"年度总结","substitute":"死球换人","let_go":"交还自动",
 	"pause_auto":"暂停模拟","return_auto":"继续模拟","line_mode":"交换方式","new_year":"开始第一学年",
 	"bench_more":"候补翻页","supplement":"紧急补招","sign":"秋季补招","return_home":"回校队主页",
@@ -38,7 +38,8 @@ var new_source := 0
 func _ready() -> void:
 	super()
 	if not profile: return
-	save_year = Save.new("res://.p6a-captures/season-%d.json"%Time.get_ticks_usec() if qa else "")
+	var qa_dir := "res://.p6b-captures/" if "--p6b-qa" in OS.get_cmdline_user_args() else "res://.p6a-captures/"
+	save_year = Save.new(qa_dir+"season-%d.json"%Time.get_ticks_usec() if qa else "")
 	year = save_year.restore()
 
 func _checkpoint() -> void:
@@ -165,7 +166,7 @@ func items() -> Array:
 	return super()
 
 func label(id: String) -> String:
-	if id=="club" and year: return "校队生涯   ·   "+("学年总结" if year.d.phase=="closed" else Year.TIMES[year.d.turn-1])
+	if id=="club" and year: return "校队生涯   ·   "+Year.year_name(year.d.year)+("总结" if year.d.phase=="closed" else "  "+Year.TIMES[year.d.turn-1])
 	if id=="quit" and fixture: return "退出到赛前存档"
 	if id=="reserve" and fixture and fixture.reserved: return "取消预约"
 	if id=="substitute" and need_sub: return "取消换人预约"
@@ -260,10 +261,7 @@ func _album_play() -> void:
 		tell("这位毕业生没有参与已收藏的转折球")
 		return
 	var id: String = clips[posmod(clip_index,clips.size())].game
-	for game_log in year.d.games:
-		if id==game_log.id:
-			_play_saved(game_log)
-			return
+	_play_saved(year.find_game(id))
 
 func _play_tape(recording: Match.Tape, automatic := false) -> void:
 	if recording.board.size()==2:
@@ -490,8 +488,6 @@ func choose(id: String) -> void:
 				if not year.buy_scouting(): tell("先看完两人，并留空第三时段")
 			"admit":
 				year.finish_recruit()
-				d.seen.clear()
-				d.scouted = false
 				_checkpoint()
 				_menu("club_home")
 			"register":

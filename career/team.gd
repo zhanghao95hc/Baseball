@@ -43,7 +43,7 @@ func populate(source: int) -> void:
 	Roster.assign(state)
 	d = {"seed":source,"members":[],"players":{},"registered":[],"reserve":[],"seniors":[],"pool":[],
 		"order":state.order[1].duplicate(),"roles":State.DEFAULT_DEFENSE[1].duplicate(),"seen":[],
-		"picked":[],"scouted":false,"captain":13,"rotation":[19,20],"focus_id":14,"next_id":39,
+		"picked":[],"scouted":false,"captain":13,"rotation":[19,20],"focus_id":14,"next_id":31,
 		"training":[],"partners":{},"pairs":{},"archives":[],"cabinet":[],"bonus":{},"watch":[]}
 	for i in 16:
 		var uid := i+11
@@ -65,12 +65,25 @@ func populate(source: int) -> void:
 	d.registered = d.members.duplicate()
 	d.players[14].xp.contact = 8
 	d.players[14].fatigue = 48
+	tryouts(source,1)
+
+func free_number() -> int:
+	var numbers := {}
+	for uid in d.members+d.pool: numbers[player(uid).number] = true
+	for i in range(1,100):
+		if not numbers.has(i): return i
+	return 99
+
+func tryouts(source: int, academic_year: int) -> void:
 	var random := RandomNumberGenerator.new()
 	random.seed = source+4701
 	var names := ROOKIES.duplicate()
+	if academic_year==2: names = ["春日","岛田","小泉","新谷","水原","雨宫","早坂","花田","竹内","佐仓","秋山","藤井"]
+	if academic_year==3: names = ["凉森","高桥","原野","日比","宫本","木下","江川","朝比奈","长野","久保","森下","浅见"]
 	for i in 8:
 		var role: String = ["P","C","SS","1B","CF","3B","RF","P"][i]
-		var uid := i+31
+		var uid: int = d.next_id
+		d.next_id += 1
 		var row := _base(names.pop_at(random.randi_range(0,names.size()-1)),role,random.randf()<.4)
 		for j in 9: row[STATS[j]] = random.randi_range(34,58)
 		var perk: int = [6,3,4,1,4,0,5,7][i]
@@ -79,7 +92,7 @@ func populate(source: int) -> void:
 		if role=="P":
 			row.vmax = random.randi_range(121,137)
 			row.pitches = [0,5,2] if i==0 else [0,1,6]
-		_add(uid,row,1,[[],["1B"],["2B"],["LF"],["RF","LF"],["SS"],["LF"],[]][i],17+i)
+		_add(uid,row,1,[[],["1B"],["2B"],["LF"],["RF","LF"],["SS"],["LF"],[]][i],free_number())
 		player(uid).wish = random.randi_range(0,8 if role=="P" else 5)
 		d.pool.append(uid)
 	reset_plan()
@@ -160,7 +173,7 @@ func supplement(confirmed: bool) -> bool:
 	d.next_id += 1
 	var row := _base("社员"+str(uid),role,false)
 	if role=="P": row.pitches = [0,2]
-	_add(uid,row,1,[],uid)
+	_add(uid,row,1,[],free_number())
 	d.members.append(uid)
 	if d.registered.size()<16: d.registered.append(uid)
 	return true
@@ -268,10 +281,19 @@ func toggle_training(slot: int, uid: int) -> String:
 	group.ids.append(uid)
 	return ""
 
+func training_bonus(uid: int) -> int:
+	if not d.bonus.has(uid) or d.phase!="plan": return -1
+	for group in d.training:
+		if uid in group.ids and group.type==d.bonus[uid].type: return group.type
+	return -1
+
 func preview(uid: int) -> Dictionary:
+	var bonus := training_bonus(uid)
 	var copy := player(uid).duplicate(true)
 	for group in d.training:
 		if not group.ids.has(uid): continue
-		if group.type<9: award(copy,STATS[group.type],XP[group.type])
+		if group.type<9:
+			award(copy,STATS[group.type],XP[group.type]+(10 if group.type==bonus else 0))
+			if group.type==bonus: bonus = -1
 		copy.fatigue = clampi(copy.fatigue+LOAD[group.type],0,100)
 	return copy
