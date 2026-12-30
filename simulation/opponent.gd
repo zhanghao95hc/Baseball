@@ -8,6 +8,9 @@ const REPEAT := [1.2,1.5,1.8]
 var memory := []
 var decisions := []
 var level := 1
+# Only a career rematch against the same exhausted pitcher opts in.
+var conserve := false
+var last_style := ""
 
 static func lane(x: float, left: bool) -> int:
 	var pos := -x if left else x
@@ -130,5 +133,12 @@ func plan(balls: int, strikes: int, slots: Array, left: bool, aggressive: bool, 
 			_: x = (F.WIDTH*.5+beyond)*(-1 if (zone=="inside")!=left else 1)
 	if memory.size()>=2 and group(kind,x,left)==memory[0].group and memory[0].group==memory[1].group and slots.size()>1:
 		kind = slots[(slots.find(kind)+1)%slots.size()]
-	return {"kind":kind,"target":Vector3(x,y,F.FRONT),"power":rng.randf_range(.34,.62) if balls==3 else rng.randf_range(.64,1),
+	last_style = style
+	var power := rng.randf_range(.34,.62) if balls==3 else rng.randf_range(.64,1)
+	if conserve and memory.size()<10:
+		# Use the least costly fastball early. Keep the anti-repeat rule.
+		if memory.size()%2==0 and not (memory.size()>=2 and memory[0].kind==0 and memory[1].kind==0):
+			kind = slots[0]
+		power = minf(power,.73)
+	return {"kind":kind,"target":Vector3(x,y,F.FRONT),"power":power,
 		"reading":clampf(.35+rng.randfn(0,.089),0,1),"style":style}

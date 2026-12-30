@@ -36,7 +36,7 @@ var stick_scrub := 0.
 func _ready() -> void:
 	super()
 	if not profile: return
-	var test_path := "res://.p6b-captures/" if "--p6b-qa" in OS.get_cmdline_user_args() else "res://.p6a-captures/" if "--p6a-qa" in OS.get_cmdline_user_args() else "res://.p5-captures/" if "--p5-qa" in OS.get_cmdline_user_args() else "res://.p4-captures/"
+	var test_path := "res://.p6c-captures/" if "--p6c-qa" in OS.get_cmdline_user_args() else "res://.p6b-captures/" if "--p6b-qa" in OS.get_cmdline_user_args() else "res://.p6a-captures/" if "--p6a-qa" in OS.get_cmdline_user_args() else "res://.p5-captures/" if "--p5-qa" in OS.get_cmdline_user_args() else "res://.p4-captures/"
 	if qa:
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(test_path))
 	records = Records.new(test_path+"showcase-%d.json"%Time.get_ticks_usec() if qa else "")

@@ -5,6 +5,8 @@ const HELP := {"last":"下一球误差圈缩小 25%","hero":"本打席击球范�
 	"ace":"三球内免除疲劳降速，仍消耗体力","summer":"本打席挥棒时机放宽 10 毫秒"}
 var enabled := false
 var awakenings := true
+# Null in P5. A career explicitly lists the stories completed in this run.
+var unlocked = null
 var spent := [false,false]
 var active := ["",""]
 var remaining := [0,0]
@@ -25,11 +27,13 @@ func options(s, side: int) -> Array:
 		var pitcher: int = s.fielder("P")
 		if pitcher==19 and s.strikes==2:
 			list.append("last")
-		if pitcher==6 and s.stamina[side]<.30*90.4:
+		if pitcher==6 and s.players[6].name=="黑崎" and s.stamina[side]<.30*90.4:
 			list.append("ace")
 		var margin: int = s.score[side]-s.score[1-side]
 		if s.fielder("CF")==11 and margin>0 and margin<=3-s.bases.count(0):
 			list.append("guard")
+	if unlocked!=null:
+		list = list.filter(func(key): return key in unlocked)
 	return list
 
 func awaken(s, side: int, key: String) -> bool:

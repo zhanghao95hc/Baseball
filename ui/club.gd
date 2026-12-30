@@ -116,8 +116,8 @@ func _overview() -> void:
 	_panel(Rect2(613,732,1164,181),Color("133644"),10)
 	if t and (data.turn in [5,6] or before):
 		var report := yr.scout_report(t)
-		_txt(Vector2(644,784),"球探报告    /    "+data.schedule[t],26,SUN)
-		_ink(644,836,"%s投     %d km/h     %s"%["左" if report.left else "右",report.vmax,_pitches(report.pitches)],26,PALE,1093)
+		_txt(Vector2(644,784),"球探报告    /    "+data.schedule[t]+"     ·     "+report.pitcher,26,SUN)
+		_ink(644,836,"%s投     %d km/h     %s"%["左" if report.left else "右",report.vmax,_pitches(report.pitches)]+("     上次力竭，留意前段配速" if report.conserve else ""),26,PALE,1093)
 		_ink(644,881,"本回合结束后锁定正式名单，请在队员档案调整登记。" if data.turn==6 else "先发投手    "+yr.player(data.order[data.roles.find("P")]).name+"    ·    捕手    "+yr.player(data.order[data.roles.find("C")]).name,22,MINT,1093)
 	else:
 		_txt(Vector2(644,784),"部 室 留 言",23,SUN)
@@ -443,7 +443,7 @@ func _simcast() -> void:
 	_txt(Vector2(201,560),"%d 坏球      %d 好球      %d 出局"%[s.balls,s.strikes,s.outs],29,MINT)
 	_rule(Vector2(201,598),986)
 	_ink(201,655,"上一球    "+(_headline(fixture.ump.book.latest()) if s.version else "等待第一球"),24,PALE,980)
-	_ink(201,718,"已预约换人" if game.need_sub else "已预约下一打席" if fixture.reserved else "模式与预约在下一打席生效，换人在死球时执行。",24,SUN,990)
+	_ink(201,718,fixture.signal_text if fixture.signal_text!="" else "已预约换人" if game.need_sub else "已预约下一打席" if fixture.reserved else "模式与预约在下一打席生效，换人在死球时执行。",24,SUN,990)
 	_ink(201,765,"指定球员    "+yr.player(fixture.watch_id).name+"       当前    "+Year.MODES[fixture.scheme],22,SUB,966)
 	var center := Vector2(1468,602)
 	_diamond(center,114,SEA,5)

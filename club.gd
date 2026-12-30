@@ -38,7 +38,7 @@ var new_source := 0
 func _ready() -> void:
 	super()
 	if not profile: return
-	var qa_dir := "res://.p6b-captures/" if "--p6b-qa" in OS.get_cmdline_user_args() else "res://.p6a-captures/"
+	var qa_dir := "res://.p6c-captures/" if "--p6c-qa" in OS.get_cmdline_user_args() else "res://.p6b-captures/" if "--p6b-qa" in OS.get_cmdline_user_args() else "res://.p6a-captures/"
 	save_year = Save.new(qa_dir+"season-%d.json"%Time.get_ticks_usec() if qa else "")
 	year = save_year.restore()
 
@@ -374,6 +374,7 @@ func _dispatch() -> void:
 	elif fixture.human:
 		_enter_pitch()
 		banner_left = 0
+		if fixture.signal_text!="": tell(fixture.signal_text)
 	else:
 		duel = fixture
 		session = fixture
@@ -405,7 +406,7 @@ func _tick_auto(dt: float) -> void:
 				tell("本球未能结算，可退出后从赛前档重试")
 				return
 			_after_pitch()
-			auto_time = 0. if fast else .095
+			auto_time = 0. if fast else 1.65 if fixture and fixture.signal_text!="" else .095
 			return
 		if Time.get_ticks_usec()>=until: break
 

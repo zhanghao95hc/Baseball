@@ -1,8 +1,9 @@
-## P6b. One desk for the current season, three-year archive and file slots.
+## P6b/P6c. One desk for the current season, three-year archive and file slots.
 extends "res://ui/club.gd"
 const HEADS := {"club_files":"生涯存档","club_file_confirm":"存档确认","club_annals":"青汐校史",
 	"club_old_game":"往届战报","club_old_player":"毕业生档案","club_mail":"部室队务","club_pitch_log":"最后的配球",
-	"club_memories":"三年纪念册","club_photo":"搭档合照"}
+	"club_memories":"三年纪念册","club_photo":"搭档合照",
+	"club_people":"人物册","club_honors":"青汐荣誉墙","club_pencil":"白石的暗号本","club_scouting":"球探手册"}
 const STAMPS := {"spring":"春招","plan":"训练安排","play":"赛前","report":"赛后","autumn":"补招","closed":"毕业"}
 const RUST := Color("c46143")
 
@@ -13,7 +14,7 @@ func _desk_title(title: String) -> String:
 func _desk() -> void:
 	super()
 	if screen_name in ["club_home","club_closed","club_before","club_recruit"]:
-		_action_row(game.DESK_TABS,1124,966,655,60)
+		_action_row(game.DESK_TABS,918,966,861,60)
 	else:
 		_txt(Vector2(1580,1011),"生涯进度     /     %02d    ·    72"%yr.day(),21,SUB,true)
 
@@ -111,7 +112,7 @@ func _annals() -> void:
 		var g: Dictionary = game.past_game()
 		_ink(186,679,"战报    %d / %d       %s    青汐 %d – %d %s       %d 局"%[game.game_index+1,current.games.size(),g.title,g.score[1],g.score[0],g.opponent,g.lines.size()],26,PALE,1530)
 	_ink(186,749,"陈列柜    "+("    ".join(current.cabinet) if current.cabinet.size() else "暂无纪念物"),22,SUN,1540)
-	_row(842,384)
+	_row(842,253)
 
 func _alumnus() -> void:
 	var info: Dictionary = game.past_student()
@@ -137,6 +138,7 @@ func _letters() -> void:
 		_ink(233,572,"在同一组训练或一起参加正式比赛后，队友之间会有新的约定。",25,PALE,1420)
 	elif screen_name=="club_pitch_log":
 		var pitches: Array = yr.find_game(row.game).last_pitches
+		if pitches.size()<3: pitches = pitches.slice(0,1)
 		for i in pitches.size():
 			var entry: Dictionary = pitches[i]
 			var x := 148+i*549
@@ -175,6 +177,8 @@ func _letters() -> void:
 				_strike_chart(Vector2(1510,643),pitch.pos,.77)
 				_ink(719,605,"末球   %s  对  %s"%( [pitch.pitcher,pitch.batter] ),25,SEA,586)
 				_ink(719,683,"回到这一球练习，原有赛果保持不变。",22,CLAY,595)
+		elif row.has("actor"):
+			_ink(713,630,"在人物册查看这封信。"+("现在还可以回信。" if yr.can_answer(row) else "你的回信已保存。" if row.reply>=0 else "当时的短笺已归档。"),25,SEA,968)
 		elif key_id!="":
 			var target: Dictionary = data.targets[key_id]
 			var desc := "可以选择一次共同目标。" if yr.can_promise(row) else "这次没有约定共同目标。"
@@ -264,6 +268,8 @@ func _ballpark(at: Vector2,ids: Array) -> void:
 	draw_set_transform(Vector2.ZERO)
 
 func _portrait_stamp(p: Dictionary) -> void:
+	var white: bool = p.get("school",1)==0
+	var dye := RUST if white else SEA
 	var skin := Color("efb888") if p.id%2 else Color("d99871")
 	draw_circle(Vector2(0,-159),58,PEN)
 	draw_circle(Vector2(0,-141),55,skin)
@@ -273,28 +279,30 @@ func _portrait_stamp(p: Dictionary) -> void:
 		else: draw_circle(Vector2(k*21,-142),5,PEN)
 		draw_line(Vector2(k*29,-130),Vector2(k*39,-130),RUST,4,true)
 	draw_arc(Vector2(0,-127),11+p.id%7,.35,PI-.35,14,CLAY,3,true)
-	draw_arc(Vector2(0,-186),29,PI,TAU,36,SEA,52,true)
-	draw_rect(Rect2(-54,-195,108,11),SEA)
+	draw_arc(Vector2(0,-186),29,PI,TAU,36,dye,52,true)
+	draw_rect(Rect2(-54,-195,108,11),dye)
 	_panel(Rect2(-68,-190,136,21),PEN,9)
 	if p.main=="C":
 		for k in [-1,1]: draw_arc(Vector2(k*21,-142),16,0,TAU,32,PEN,3,true)
 		draw_line(Vector2(-5,-142),Vector2(5,-142),PEN,3,true)
-	_txt(Vector2(0,-196),"Q",31,PAPER,true)
+	_txt(Vector2(0,-196),"M" if white else "Q",31,PAPER,true)
 	_panel(Rect2(-73,-85,146,85),PALE,14)
-	_panel(Rect2(-80,-73,24,52),SEA,7)
-	_panel(Rect2(56,-73,24,52),SEA,7)
-	_txt(Vector2(0,-53),"青 汐",18,SEA,true)
+	_panel(Rect2(-80,-73,24,52),dye,7)
+	_panel(Rect2(56,-73,24,52),dye,7)
+	_txt(Vector2(0,-53),"白 岬" if white else "青 汐",18,dye,true)
 	_txt(Vector2(0,-12),str(p.number),32,PEN,true)
 
 func _rain_photo(uid: int) -> bool:
-	return uid==24 and yr.player(uid).log.all(func(game_log): return game_log.pa==0)
+	if uid!=24: return false
+	if yr.chapters(uid).any(func(e): return e.branch=="bench"): return true
+	return yr.player(uid).log.all(func(game_log): return game_log.pa==0)
 
 func _gift_card(p: Dictionary) -> void:
 	super(p)
 	if screen_name=="club_album" and _rain_photo(p.id):
 		_shelter(Vector2(1361,351),.62)
 
-# A photo from the dugout for a graduating player who never got a plate appearance.
+# A photo from the dugout for a graduating player who waited for a pinch-hit opportunity.
 func _shelter(at: Vector2, factor: float) -> void:
 	var unit := Vector2.ONE*factor
 	draw_set_transform(at,0,unit)

@@ -3,6 +3,11 @@
 extends "res://simulation/showcase.gd"
 const Clips = preload("res://career/clip_store.gd")
 const Year = preload("res://career/year.gd")
+const Facts = preload("res://career/story_facts.gd")
+var scenes := Facts.new()
+var _pinch_entered := false
+var visitors := {}
+var signal_text := ""
 const STEP := 1.0/120
 var season: Year
 var eligible := []
@@ -29,7 +34,7 @@ func open(year: Year, options: Dictionary) -> void:
 	watch_id = d.focus_id
 	var settings := options.duplicate(true)
 	settings.features = true
-	talents.awakenings = false
+	talents.unlocked = year.unlocked()
 	setup(1,1,settings,d.seed+541*d.turn)
 	decide()
 
@@ -40,22 +45,12 @@ func _new_state() -> void:
 	var s := match_state
 	Roster.assign(s)
 	s.teams[0] = d.schedule[d.turn]
-	# P6a uses the E2 opponent template. Only Black Cape fields Kurosaki.
-	var report := season.scout_report(d.turn)
-	var rival: int = report.rival
-	if rival>0:
-		for i in 9:
-			var man: Dictionary = s.players[i+1]
-			man.name = ["原田","今井","新井","木村","高松","日向","直江","岸本","长谷"][(i+rival)%9]
-			for stat in ["contact","power","speed","field"]:
-				man[stat] = clampi(man[stat]+rival%9-4,1,99)
-	s.players[6].vmax = report.vmax
-	s.players[6].pitches = report.pitches
-	s.players[6].throw_left = report.left
-	for i in 9:
-		var other: Dictionary = s.players[i+1]
-		other.number = i+1
-		other.school = 0
+	visitors = season.scout_report(d.turn)
+	s.order[0] = visitors.order.duplicate()
+	for visitor in visitors.rows:
+		s.players[visitor.id] = visitor.duplicate(true)
+	s.stamina[0] = 70.+.6*s.players[6].endurance
+	brains[1].conserve = visitors.conserve
 	# Replace the entire home side so retired players cannot leak into the game.
 	for uid in s.order[1]: s.players.erase(uid)
 	s.order[1] = d.order.duplicate()
@@ -105,6 +100,7 @@ func key_reason() -> String:
 	return ""
 
 func decide() -> void:
+	signal_text = ""
 	if not new_plate: return
 	if pending_mode>=0:
 		scheme = pending_mode
@@ -112,6 +108,18 @@ func decide() -> void:
 	reason = "已预约接管" if reserved else key_reason() if scheme==1 else ""
 	human = scheme==0 or reserved or reason!=""
 	reserved = false
+	_story_signal()
+
+func _story_signal() -> void:
+	signal_text = ""
+	var s := match_state
+	if s.side==0 and s.fielder("P")==19 and 0 not in s.bases and not scenes.announced:
+		signal_text = "林川  「球给我。满垒也让我投。」"
+		scenes.announced = true
+	if s.batter()==24 and talents.debut:
+		signal_text = "青汐高中   ·   代打，宫泽。背号 14。"
+	elif s.side==1 and s.inning>=s.innings and s.score[1]<=s.score[0] and 24 in bench() and s.cursor[1]==7:
+		signal_text = "宫泽在待打区热身。死球换人可安排代打。"
 
 func next_pitch() -> void:
 	if match_state.finished or ruling.get("status")!="committed": return
@@ -162,6 +170,7 @@ func apply_changes(line: Array, positions: Array) -> String:
 	_replace(line,positions)
 	ready_pitch()
 	if new_plate and reason!="已预约接管": decide()
+	else: _story_signal()
 	return ""
 
 func _replace(line: Array, positions: Array) -> void:
@@ -180,6 +189,7 @@ func _replace(line: Array, positions: Array) -> void:
 	_update_positions()
 
 func _begin() -> void:
+	_pinch_entered = talents.debut and match_state.batter()==24
 	for i in 9:
 		var uid: int = match_state.order[1][i]
 		if match_state.side==0:
@@ -199,6 +209,8 @@ func advance(seconds: float) -> void:
 	var version := match_state.version
 	super(seconds)
 	if match_state.version==version: return
+	if ruling.get("status")=="committed" and tape:
+		scenes.committed(ump.book.latest(),tape,brain.last_style=="bait",13 in match_state.order[1] and 13 in appearances,_pinch_entered)
 	if ruling.before.side==0: rest[ruling.before.pitcher] = match_state.stamina[1]
 	if not human: batting = player_side==pitch_side
 
@@ -209,6 +221,9 @@ func start_cpu() -> void:
 	paused = false
 	auto_field = true
 	live.throws.manual = false
+	if match_state.inning>=match_state.innings:
+		var choices := talents.options(match_state,player_side)
+		if choices.size(): awaken(player_side,choices[0])
 	batting = true
 	start()
 	batting = false
@@ -248,7 +263,15 @@ func receipt() -> Dictionary:
 	if not tape_of_play.swing.hit: involved.append(tape_of_play.positions.C)
 	var moment := {"game":s.game_id,"pitch":point.pitch,"inning":point.before.inning,"batter":point.batter_name,
 		"pitcher":point.pitcher_name,"call":point.call,"involved":involved,"runs":point.scorers.size()}
-	return {"id":s.game_id,"finished":true,"winner":s.winner,"score":s.score.duplicate(),
+	var facts := scenes.facts.duplicate(true)
+	facts.relieved = 19 in unavailable and appearances.get(19)=="P"
+	if visitors.key=="00-05" and s.pitch_count[0]>0:
+		facts.ace = {"spent":s.stamina[0]<=0.0,"pitches":s.pitch_count[0],"conserve":visitors.conserve}
+	var training := {}
+	if 24 in season.d.members and season.d.turn==4 and not facts.ph:
+		training = Facts.batting_film(season.player(24))
+	return {"opposition":visitors.duplicate(true),"facts":facts,"film":training,"skills":ability_log.duplicate(true),
+		"id":s.game_id,"finished":true,"winner":s.winner,"score":s.score.duplicate(),
 		"lines":s.lines.duplicate(true),"hits":ump.book.teams[1].H,"strikeouts":ump.book.teams[1].K,
 		"total":s.version,"teams":ump.book.teams.duplicate(true),"people":ump.book.people.duplicate(true),
 		"appearances":appearances.duplicate(),"changes":substitutions.duplicate(true),"moment":moment,

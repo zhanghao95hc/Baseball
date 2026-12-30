@@ -1,0 +1,46 @@
+{
+  "checks": 2716,
+  "cost_sample": [
+    26.82,
+    23.37
+  ],
+  "errors": [],
+  "lineups": {
+    "identities": 330,
+    "national": 15,
+    "regional": 7,
+    "starters_checked": 594,
+    "years": 3
+  },
+  "sample_dialogue": {
+    "absent_catcher": "no joint scene",
+    "benched": "bullpen",
+    "champion": "championship note",
+    "loss": "battery"
+  },
+  "substitutions": {
+    "changes": [
+      {
+        "after": 40,
+        "bag": 0,
+        "in": 20,
+        "out": 19,
+        "slot": 9
+      },
+      {
+        "after": 41,
+        "bag": 0,
+        "in": 24,
+        "out": 14,
+        "slot": 4
+      }
+    ],
+    "loaded": 40,
+    "pinch": 42,
+    "pitches": 79,
+    "score": [
+      1,
+      0
+    ]
+  }
+}

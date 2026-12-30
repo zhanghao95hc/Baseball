@@ -1,4 +1,4 @@
-## P6b. School menus work on detached records. A restored season never
+## P6b/P6c. School menus work on detached records. A restored season never
 ## reuses a live fixture and rehearsal never writes to the career umpire.
 extends "res://club.gd"
 const EXTRA := {"files":"存档","mail":"队务","annals":"校史","next_year":"进入下一学年","memories":"三年纪念册",
@@ -6,7 +6,19 @@ const EXTRA := {"files":"存档","mail":"队务","annals":"校史","next_year":"
 	"year_step":"学年","past_game":"战报","past_player":"毕业生","past_clip":"收藏球","photos":"合照",
 	"chapter_step":"纪念页","mail_step":"队务","unread":"下一封未读","read":"标为已读","plan_together":"约好再合练",
 	"play_together":"约好同场","bullpen":"再投一遍","pitch_log":"把前两球翻出来","flip":"下一页","return_log":"回到队务"}
-const DESK_TABS := ["files","mail","annals"]
+const DESK_TABS := ["files","mail","stories","scouting","annals"]
+const CONTENT_ACTIONS := {"stories":"人物册","scouting":"球探手册","honors":"荣誉墙","detail":"人物回信","profile_step":"人物",
+	"scene_step":"往事","pencil":"暗号本","film":"挥棒录像","league":"赛事","school_step":"学校","visitor_step":"棒次",
+	"view_team":"当场阵容","open_mentor":"选择接棒人","read_story":"收好短笺"}
+var content_from := ""
+var content_cursor := 0
+var cast_index := 0
+var scene_index := 0
+var school_index := 0
+var visitor_index := 0
+var dossier := {}
+var frozen_lineup := false
+var content_check := ""
 var slots := []
 var load_mode := false
 var slot_no := 0
@@ -19,6 +31,15 @@ var note_index := 0
 var page_index := 0
 var exercise_record: Match.Tape
 var source_album := ""
+
+func _open_year() -> void:
+	if content_check=="":
+		content_check = Year.Rivals.problem()
+		if content_check=="": content_check = "ok"
+	if content_check!="ok":
+		tell("校队名单错误  "+content_check)
+		return
+	super()
 
 func _title() -> void:
 	exercise_record = null
@@ -36,17 +57,31 @@ func items() -> Array:
 	match page:
 		"club_files": return ["file_mode","slot1","slot2","slot3","start_over","back"]
 		"club_file_confirm": return ["back","ok"]
-		"club_annals": return ["year_step","past_game","past_player","back"]
+		"club_annals": return ["year_step","past_game","past_player","honors","stories","back"]
+		"club_honors": return ["year_step","back"]
+		"club_people":
+			var actions := ["profile_step"]
+			var e := story_entry()
+			if year.chapters(actor()).size()>1: actions.append("scene_step")
+			if year.can_answer(e): actions.append_array(["reply_a","reply_b"])
+			elif e.size() and e.id not in year.d.read_index: actions.append("read_story")
+			if actor()==13 and year.pencil_marks().size(): actions.append("pencil")
+			if actor()==24 and year.film().size(): actions.append("film")
+			return actions+["back"]
+		"club_pencil": return ["open_mentor","back"] if year.d.phase=="plan" and 13 in year.d.seniors else ["back"]
+		"club_scouting": return ["visitor_step","back"] if frozen_lineup else ["league","school_step","visitor_step","back"]
 		"club_old_game":
 			var buttons := ["back"]
 			var row := past_game()
 			if row.has("clip"): buttons.append("watch")
+			if row.has("opposition"): buttons.append("view_team")
 			if row.lines.size()>18: buttons.append("more_innings")
 			return buttons
 		"club_old_player":
 			var buttons := ["back"]
 			var record := past_student()
 			if record.clips.size(): buttons.append("past_clip")
+			if record.id in Year.CAST: buttons.append("stories")
 			if year.photo_friends(record.id).size(): buttons.append("photos")
 			return buttons
 		"club_memories": return ["chapter_step","flip","annals","back"]
@@ -55,6 +90,7 @@ func items() -> Array:
 			var buttons := ["mail_step","unread"]
 			var e := note()
 			if e.size():
+				if e.has("actor"): buttons.append("detail")
 				if year.can_promise(e): buttons.append_array(["plan_together","play_together"])
 				if e.code=="battery" and year.long_story(note_index):
 					var log := year.find_game(e.game)
@@ -71,6 +107,8 @@ func items() -> Array:
 	return body_items()
 
 func label(id: String) -> String:
+	if id in CONTENT_ACTIONS: return CONTENT_ACTIONS[id]
+	if id in ["reply_a","reply_b"]: return Year.dialogue(story_entry())[0 if id=="reply_a" else 2]
 	if id=="next_year": return "进入"+Year.year_name(year.d.year+1)
 	if id=="mail":
 		var unread := unread_count()
@@ -83,6 +121,11 @@ func label(id: String) -> String:
 
 func value(id: String) -> String:
 	match id:
+		"profile_step": return Year.NAMES[actor()]
+		"scene_step": return "%d / %d"%[scene_index+1,year.chapters(actor()).size()]
+		"league": return "地区" if school_index<7 else "全国"
+		"school_step": return Year.SCHOOLS[school_index]
+		"visitor_step": return "%d / 9"%(visitor_index+1)
 		"year_step": return Year.year_name(viewed_year)
 		"past_game": return past_game().title if year.season(viewed_year).games.size() else "无比赛"
 		"past_player": return past_student().name if year.season(viewed_year).archives.size() else "未毕业"
@@ -94,6 +137,19 @@ func value(id: String) -> String:
 
 func change(id: String, by: int) -> void:
 	match id:
+		"profile_step":
+			cast_index = posmod(cast_index+by,Year.CAST.size())
+			scene_index = 0
+			_menu(page)
+		"scene_step":
+			scene_index = posmod(scene_index+by,year.chapters(actor()).size())
+			_menu(page,1)
+		"league","school_step":
+			if id=="league": school_index = 7 if school_index<7 else 0
+			elif school_index<7: school_index = posmod(school_index+by,7)
+			else: school_index = 7+posmod(school_index-7+by,15)
+			_scout()
+		"visitor_step": visitor_index = posmod(visitor_index+by,9)
 		"year_step":
 			viewed_year = posmod(viewed_year-1+by,year.d.year)+1
 			game_index = 0
@@ -207,6 +263,9 @@ func _return_desk() -> void:
 func _back() -> void:
 	match page:
 		"club_files","club_mail","club_annals": _return_desk()
+		"club_people","club_scouting": _menu(content_from,content_cursor)
+		"club_pencil": _menu("club_people")
+		"club_honors": _menu("club_annals")
 		"club_file_confirm": _files()
 		"club_pitch_log": _menu("club_mail")
 		"club_memories": _menu("club_closed")
@@ -225,6 +284,7 @@ func choose(id: String) -> void:
 	if page=="club_replace" and id=="ok":
 		_new_career()
 		return
+	if page.begins_with("club_") and _content_action(id): return
 	if id in DESK_TABS and page.begins_with("club_"):
 		return_desk = page
 		desk_cursor = cursor
@@ -327,3 +387,57 @@ func choose(id: String) -> void:
 			else: super(id)
 		_: super(id)
 	ui.queue_redraw()
+
+func actor() -> int:
+	return Year.CAST[cast_index]
+
+func story_entry() -> Dictionary:
+	var list := year.chapters(actor())
+	return list[scene_index] if scene_index in range(list.size()) else {}
+
+func _scout() -> void:
+	dossier = year.opposition(school_index,year.d.year)
+	visitor_index = dossier.order.find(6)
+
+func _content_action(id: String) -> bool:
+	if id in ["stories","detail","scouting","view_team"]:
+		content_from = page
+		content_cursor = cursor
+	if id=="stories" or id=="detail":
+		cast_index = Year.CAST.find(note().actor) if id=="detail" else Year.CAST.find(past_student().id) if page=="club_old_player" else 0
+		scene_index = year.chapters(actor()).find(note()) if id=="detail" else 0
+		_menu("club_people")
+	elif id=="scouting" or id=="view_team":
+		frozen_lineup = id=="view_team"
+		if frozen_lineup:
+			dossier = past_game().opposition
+			school_index = dossier.rival
+			visitor_index = dossier.order.find(6)
+		else:
+			var t := year.upcoming()
+			school_index = Year.SCHOOLS.find(year.d.schedule[t]) if t else 0
+			_scout()
+		_menu("club_scouting")
+	elif id in ["profile_step","scene_step","visitor_step","school_step","league"]: change(id,1)
+	elif id=="honors": _menu("club_honors")
+	elif id=="pencil": _menu("club_pencil")
+	elif id=="open_mentor":
+		_list_page("club_hand")
+		chosen = 13
+		cursor = items().find("person_13")
+	elif id=="film":
+		banner_left = 0
+		_play_saved({"clip":year.film()})
+	elif id in ["reply_a","reply_b","read_story"]:
+		var entry := story_entry()
+		if id=="read_story": year.mark_read(year.d.events.find(entry))
+		else: year.answer(actor(),entry.id,int(id=="reply_b"))
+		_checkpoint()
+		_menu(page)
+	elif page=="club_people" and id.begins_with("cast_"):
+		change("profile_step",int(id.get_slice("_",1))-cast_index)
+	elif page=="club_scouting" and id.begins_with("visitor_"):
+		change("visitor_step",int(id.get_slice("_",1))-visitor_index)
+	else: return false
+	ui.queue_redraw()
+	return true

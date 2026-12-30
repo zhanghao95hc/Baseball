@@ -1,8 +1,10 @@
 ## H2. One rolling checkpoint and three independent manual files.
 extends RefCounted
 const Year = preload("res://career/year.gd")
-const VERSION := 2
-const CONTENT := "P6b-1"
+const VERSION := 3
+const CONTENT := "P6c-1"
+const EDITIONS := {1:"P6a-1",2:"P6b-1",3:CONTENT}
+var read_version := VERSION
 var migrated := false
 var timestamp := ""
 var path := "user://qingxi-year.json"
@@ -107,6 +109,7 @@ func _references(y: Year) -> bool:
 			for pitch in game.get("last_pitches",[]):
 				if not pitch is Dictionary or not pitch.has_all(["pitch","kind","pos","call","batter","pitcher","id"]): return false
 				if pitch.id!=19 or not pitch.pos is Vector3 or pitch.kind not in range(7): return false
+			if not _content_valid(game): return false
 			for uid in game.appearances:
 				if not data.players.has(uid) or old.has(uid) or (game.turn>14 and uid in book.seniors): return false
 			latest = game.turn
@@ -154,12 +157,41 @@ func _references(y: Year) -> bool:
 		if not target is Dictionary or target.get("kind") not in [-1,0,1] or not target.get("done") is bool: return false
 	for e in data.events:
 		if not e is Dictionary or not e.has_all(["code","id","day","year","players","priority","until","game","title","note","text"]): return false
-		if not e.players is Array or (e.game!="" and game_ids.get(e.game)!=e.year): return false
+		if not e.players is Array or (e.game!="" and not game_ids.has(e.game)): return false
 		if not e.code is String or e.year not in range(1,data.year+1) or not e.day is int or e.day<1 or e.day>y.day() or not e.until is int: return false
+		if e.code.begins_with("story/")!=e.has("actor"): return false
+		if e.has("actor"):
+			if e.actor not in Year.CAST or e.get("reply") not in [-1,0,1] or not e.get("branch") is String: return false
+			if e.code!="story/%d/"%e.actor+e.branch or (e.actor!=6 and e.players!=[e.actor]): return false
+			if e.game!="" and game_ids[e.game]>e.year: return false
+		elif e.game!="" and game_ids.get(e.game)!=e.year: return false
 		if e.code=="battery" and (e.game=="" or y.find_game(e.game).get("last_pitches",[]).is_empty()): return false
 		if y.pair_key(e)!="" and y.pair_key(e) not in data.targets: return false
 		for uid in e.players:
 			if not data.players.has(uid): return false
+	return true
+
+# Older receipts have no opposition snapshot or per-pitch story facts.
+func _content_valid(game: Dictionary) -> bool:
+	if not game.has("facts"): return not game.has("opposition") and not game.has("film")
+	var facts = game.facts
+	if not facts is Dictionary or not game.get("opposition") is Dictionary or not game.get("film") is Dictionary: return false
+	if not game.total is int or not facts.get("baits") is Array or facts.baits.size()>2: return false
+	for field in ["advance","loaded","miss","stop","ph"]:
+		if not facts.get(field) is int or facts[field]<0 or facts[field]>game.total: return false
+	if facts.advance and (facts.get("runner") not in game.appearances or 14 not in game.appearances): return false
+	if facts.ph and 24 not in game.appearances: return false
+	for dot in facts.baits:
+		if not dot is Dictionary or not dot.get("pos") is Vector3 or dot.get("kind") not in range(7): return false
+		if not dot.get("pitch") is int or dot.pitch<1 or dot.pitch>game.total: return false
+	var report: Dictionary = game.opposition
+	if not report.get("conserve") is bool: return false
+	var expected := Year.Rivals.report(Year.SCHOOLS.find(game.opponent),game.year)
+	expected.conserve = report.conserve
+	if report!=expected or (report.conserve and report.key!="00-05"): return false
+	if facts.has("ace"):
+		if report.key!="00-05" or not facts.ace is Dictionary or not facts.ace.get("spent") is bool: return false
+		if not facts.ace.get("pitches") is int or facts.ace.get("conserve")!=report.conserve: return false
 	return true
 
 # P6a had exactly one year. Upgrade a decoded copy only. No unrecorded
@@ -203,6 +235,27 @@ func _upgrade(data: Dictionary) -> bool:
 			data.first_gift = {"year":1,"from":item.id,"to":item.to,"type":data.partners[item.id].get("type",0),"gift":item.gift}
 	return true
 
+# Preview P6b files recorded the game's last pitcher instead of Lin's
+# pitches. Retain the result and clip without attributing those pitches.
+func _upgrade_b(data: Dictionary) -> bool:
+	if not data.get("history") is Array or not data.get("events") is Array: return false
+	for book in data.history+[data]:
+		if not book is Dictionary or not book.get("games") is Array: return false
+		for game in book.games:
+			if not game is Dictionary: return false
+			if game.has("walkoff_batter") or game.has("first_side"): continue
+			if not game.get("last_pitches") is Array: continue
+			if not game.last_pitches.any(func(p): return p is Dictionary and p.get("id")==6): continue
+			game.last_pitches = []
+			game.final_pitch = {}
+			for e in data.events:
+				if e is Dictionary and e.get("game")==game.get("id") and e.get("code")=="battery":
+					e.code = "legacy_battery"
+					e.title = "旧记分簿"
+					e.text = "这场比赛的末球投手无法核实，记分簿里只留了战报。"
+					e.note = e.text
+	return true
+
 func _read(file: String) -> Dictionary:
 	if not FileAccess.file_exists(file): return {}
 	var decoder := JSON.new()
@@ -215,15 +268,17 @@ func _read(file: String) -> Dictionary:
 		warning = "存档来自更新版本，请使用新版游戏。"
 		return {}
 	var v := int(blob.get("version",0))
-	if v not in [1,VERSION] or blob.get("content")!=("P6a-1" if v==1 else CONTENT): return {}
+	if v not in EDITIONS or blob.get("content")!=EDITIONS[v]: return {}
 	var raw := str(blob.get("payload",""))
 	if raw.sha256_text()!=blob.get("check"): return {}
 	# No object decoding. Preserve integer player IDs as dictionary keys.
 	var data = Marshalls.base64_to_variant(raw,false)
 	if not data is Dictionary or data.get("serial")!=blob.get("last"): return {}
 	if v==1 and not _upgrade(data): return {}
+	if v==2 and not _upgrade_b(data): return {}
 	if not valid(data): return {}
-	migrated = v==1
+	read_version = v
+	migrated = v<VERSION
 	timestamp = str(blob.get("saved",""))
 	return data
 
@@ -239,10 +294,15 @@ func restore() -> Year:
 			protected = true
 			warning = "校队档案校验未通过，已保留原文件。"
 	if data.is_empty(): return null
-	if migrated and warning=="": warning = "已载入 P6a 进度，首次保存时保留旧档副本。"
+	if migrated and warning=="": warning = "已载入 %s 进度，首次保存时保留旧档副本。"%EDITIONS[read_version].get_slice("-",0)
 	var y := Year.new()
 	y.d = data
 	return y
+
+func _keep_legacy(dir: DirAccess, source: String) -> bool:
+	if not migrated: return true
+	var original := path+".v%d"%read_version
+	return FileAccess.file_exists(original) or dir.copy(source,original)==OK
 
 func store(y: Year) -> bool:
 	if protected or not valid(y.d): return false
@@ -257,11 +317,11 @@ func store(y: Year) -> bool:
 	var previous := _read(path)
 	if protected: return false
 	if not previous.is_empty():
-		if migrated and not FileAccess.file_exists(path+".v1") and dir.copy(path,path+".v1")!=OK: return false
+		if not _keep_legacy(dir,path): return false
 		if dir.copy(path,path+".bak")!=OK: return false
 	elif FileAccess.file_exists(path) or FileAccess.file_exists(path+".bak"):
 		if _read(path+".bak").is_empty(): return false
-		if migrated and not FileAccess.file_exists(path+".v1") and dir.copy(path+".bak",path+".v1")!=OK: return false
+		if not _keep_legacy(dir,path+".bak"): return false
 	if dir.rename(path+".new",path)!=OK: return false
 	migrated = false
 	return true

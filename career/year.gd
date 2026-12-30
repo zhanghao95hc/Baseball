@@ -1,8 +1,9 @@
 ## F1 to F4. Turn confirmation and game receipts are separate commits.
-extends "res://career/chronicle.gd"
+extends "res://career/stories.gd"
 const GOALS := ["打出正式赛首安","地区夺冠","全国夺冠"]
 const MODES := ["全程操控","关键打席","自动比赛"]
-const SCHOOLS := ["白岬","北川","松浦","潮见","城东","赤坂","绿丘","星陵","柏原","清泉","苍山","西岭","澄海","银杏","港南","东云","宁岛","杉森","阳台","松崎","深川","千鹤"]
+const Rivals = preload("res://career/rivals.gd")
+const SCHOOLS := Rivals.SCHOOLS
 const ARTICLE := ["旧球棒","加重棒","选球笔记","暗号本","起跑钉鞋","传球手套","牛棚记录","握球图册","冬训手册"]
 const NOTES := ["抬头看球，别急着看它落在哪。","先站稳，再把它打远。","看清了再决定挥不挥。","这本暗号，下一页留给你写。","听到手套响再跑。","先把球传到他胸前。","不要害怕投进好球带。","知道手指最后碰到哪里。","第九局也要像第一局一样呼吸。"]
 const TIMES := ["四月上旬","四月下旬","五月上旬","五月下旬","六月上旬","六月下旬","七月初","七月中旬","七月下旬","七月末","八月初","八月上旬","八月中旬","八月下旬","九月上旬","九月下旬","十月上旬","十月下旬","十一月","十二月","一月","二月","三月上旬","三月下旬"]
@@ -98,9 +99,15 @@ func scheduled(turn: int) -> bool:
 	return turn<11 or d.regional==3
 
 func scout_report(turn: int) -> Dictionary:
-	var n := SCHOOLS.find(d.schedule[turn])
-	return {"rival":n,"left":n%3==0,"vmax":151 if n==0 else 133+n%13,
-		"pitches":[0,3,4] if n==0 else [0,5,2] if n%2 else [0,3,1]}
+	return opposition(SCHOOLS.find(d.schedule[turn]),d.year)
+
+func opposition(index: int, n: int) -> Dictionary:
+	var report := Rivals.report(index,n)
+	report.conserve = false
+	if report.key=="00-05" and n==d.year:
+		var last := last_duel()
+		report.conserve = last.get("spent",false)
+	return report
 
 func upcoming() -> int:
 	for i in range(d.turn,25):
@@ -279,6 +286,7 @@ func train_and_advance() -> String:
 				d.training_gain += after[k]-before[k]
 				d.turn_gain.append("%s  %s  %d → %d"%[before.name,ATTR[j],before[k],after[k]])
 		d.players[uid] = after
+	after_drills()
 	d.serial += 1
 	if scheduled(d.turn): d.phase = "play"
 	else: _end_turn()
@@ -324,6 +332,7 @@ func accept_game(receipt: Dictionary) -> bool:
 			d.defeat = d.turn
 			d.review = "复盘建议    "+("识球练习，练习放过边角球" if log.strikeouts>=3 else "抛球打击，寻找棒芯位置")
 	record_game(log,formal)
+	observe_game(log)
 	d.serial += 1
 	d.phase = "report"
 	return true
@@ -389,4 +398,5 @@ func _graduate() -> void:
 		else: d.cabinet.append(info.gift+" · "+p.name)
 		d.archives.append(info)
 	for uid in d.members: player(uid).grade += 1
+	leave_notebook()
 	post("graduate",0,d.seniors,"把名字留在这里","棒球部的钥匙只有一把，接下来轮到你们了。","%d 位毕业生的档案已封存。"%d.archives.size(),24)

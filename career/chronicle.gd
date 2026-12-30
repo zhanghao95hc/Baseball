@@ -94,7 +94,9 @@ func record_game(log: Dictionary, formal: bool) -> void:
 			return
 		if 13 in log.appearances and log.get("last_pitches",[]).size():
 			var question := "还记得今年第一颗不敢投的球吗？" if d.national==4 else "最后一球，你还想投什么？"
-			post("battery",1,[13,19],"白石的暗号本","白石把手套放在长凳上。「"+question+"」",record+"。白石把那颗球圈在了记分簿上。",mini(24,d.turn+2),log.id)
+			var note := record+"。白石把那颗球圈在了记分簿上。"
+			if d.national==4: note = "白石在冠军旗旁边写下：「"+question+"」"
+			post("battery",1,[13,19],"白石的暗号本","白石把手套放在长凳上。「"+question+"」",note,mini(24,d.turn+2),log.id)
 			return
 	post("official",1,log.appearances.keys(),title,record+"。"+("收好这场的记分纸，明天还得来开门。" if d.defeat else "把这张记分纸夹进校史吧。" if d.national==4 else "明天照常集合。"),record,mini(24,d.turn+1),log.id)
 
@@ -107,7 +109,7 @@ func memorials() -> Array:
 	elif not d.first_run.is_empty():
 		var e: Dictionary = d.first_run
 		pages.append({"title":"第一分","caption":year_name(e.year)+"    /    "+e.title,
-			"body":"对阵"+e.opponent+"。"+(("青汐" if e.get("side")==1 else e.opponent)+"的"+e.run+"跑过了本垒。" if e.run!="" else "记分牌上第一次有了分数。"),"ids":[],"game":e.game})
+			"body":"对阵"+e.opponent+"。"+(("青汐" if e.get("side")==1 else e.opponent)+"的"+e.run+"跑过了本垒。" if e.run!="" and e.get("side") in [0,1] else "记分牌上第一次有了分数。"),"ids":[],"game":e.game})
 	else:
 		pages.append({"title":"第一次列队","caption":"四月    /    青汐高中","body":"记分牌还空着。我们在本垒前排成一行。","ids":[]})
 	if not d.first_gift.is_empty():
