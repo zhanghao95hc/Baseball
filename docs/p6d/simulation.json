@@ -1,0 +1,53 @@
+{
+  "checks": 4151,
+  "errors": [],
+  "r13": {
+    "elimination_bottom_four": [
+      {
+        "next_pa": 22,
+        "ninth": 18,
+        "pinch": 24,
+        "pitch_count": [
+          9,
+          12
+        ],
+        "runner": 24
+      },
+      {
+        "next_pa": 22,
+        "ninth": 19,
+        "pinch": 24,
+        "pitch_count": [
+          9,
+          12
+        ],
+        "runner": 20
+      }
+    ],
+    "quick_innings": 3,
+    "quick_winner": -1
+  },
+  "routes": {
+    "awards": {
+      "arm": 45,
+      "bat": 50,
+      "legs": 46,
+      "relief": 49,
+      "video": 50
+    },
+    "sample_tours": 60,
+    "schools": 22
+  },
+  "t14": {
+    "backup": true,
+    "before": 49,
+    "offers": [
+      "bat",
+      "relief",
+      "legs"
+    ],
+    "protected": true,
+    "restart": 49,
+    "reward": 55
+  }
+}

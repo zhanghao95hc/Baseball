@@ -38,14 +38,20 @@ func open(year: Year, options: Dictionary) -> void:
 	setup(1,1,settings,d.seed+541*d.turn)
 	decide()
 
+func _format_game() -> State:
+	var formal := season.official(season.d.turn)
+	return State.new(season.season_id(),9 if formal else 3,formal)
+
+func _initial_energy(uid: int) -> float:
+	return Year.stamina(season.player(uid))
+
 func _new_state() -> void:
 	var d := season.d
-	var formal := season.official(d.turn)
-	match_state = State.new(season.season_id(),9 if formal else 3,formal)
+	match_state = _format_game()
 	var s := match_state
 	Roster.assign(s)
-	s.teams[0] = d.schedule[d.turn]
 	visitors = season.scout_report(d.turn)
+	s.teams[0] = visitors.name
 	s.order[0] = visitors.order.duplicate()
 	for visitor in visitors.rows:
 		s.players[visitor.id] = visitor.duplicate(true)
@@ -57,7 +63,7 @@ func _new_state() -> void:
 	for uid in eligible:
 		var base := season.player(uid)
 		s.players[uid] = Year.effective(base,base.main)
-		rest[uid] = Year.stamina(base)
+		rest[uid] = _initial_energy(uid)
 	_update_positions()
 	ump = Referee.new(s)
 	features = true
@@ -210,9 +216,12 @@ func advance(seconds: float) -> void:
 	super(seconds)
 	if match_state.version==version: return
 	if ruling.get("status")=="committed" and tape:
-		scenes.committed(ump.book.latest(),tape,brain.last_style=="bait",13 in match_state.order[1] and 13 in appearances,_pinch_entered)
+		_observe_pitch()
 	if ruling.before.side==0: rest[ruling.before.pitcher] = match_state.stamina[1]
 	if not human: batting = player_side==pitch_side
+
+func _observe_pitch() -> void:
+	scenes.committed(ump.book.latest(),tape,brain.last_style=="bait",13 in match_state.order[1] and 13 in appearances,_pinch_entered)
 
 # This is the P4 AI-to-AI route. The controller can advance it in small
 # batches so pause and take-over requests are accepted during long games.

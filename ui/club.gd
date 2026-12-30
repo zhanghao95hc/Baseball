@@ -22,7 +22,7 @@ func _draw_page() -> void:
 			if game.fixture.reason!="":
 				_tag(Vector2(mid,left.y+19),"接管    /    "+game.fixture.reason,SUN,21)
 		return
-	yr = game.year
+	yr = game.active_team()
 	data = yr.d
 	var ids: Array = game.items()
 	focus_id = ids[game.cursor] if game.cursor in range(ids.size()) else ""
@@ -321,7 +321,7 @@ func _lineup() -> void:
 		_panel(Rect2(pos-Vector2(73,24),Vector2(146,46)),SUN if i==index else PAPER,6)
 		_type(pos+Vector2(0,8),role+"  "+p.name,21,PEN,true,135)
 		if Year.penalty(p,role)>0: _txt(pos+Vector2(0,47),"−%d"%Year.penalty(p,role),19,SUN,true)
-	_txt(Vector2(735,315),"打序          姓名           守位       守备     疲劳",20,MINT)
+	_txt(Vector2(735,315),"打序          姓名           守位       守备     "+_condition_label(),20,MINT)
 	var bench: Array = game.bench_here()
 	var prompt := "候补     %d 人"%bench.size()
 	if index>=0: prompt = "替换第 %d 棒    /    守备变化"%(index+1)
@@ -360,7 +360,13 @@ func _line_row(at: Vector2,w: int,id: String,p: Dictionary,role: String,n: int,o
 	_ink(x+66,y,p.name,23,tint,122)
 	_txt(Vector2(x+201,y),Year.role_name(role if n else p.main),21,tint)
 	_txt(Vector2(x+303,y),str(field),23,CLAY if active and Year.penalty(p,role)>0 else ORANGE if not active and Year.penalty(p,role)>0 else tint)
-	_txt(Vector2(x+393,y),"(%+d)"%(field-old) if n==0 and old>=0 else str(p.fatigue),21,accent)
+	_txt(Vector2(x+393,y),"(%+d)"%(field-old) if n==0 and old>=0 else _condition_value(p),21,accent)
+
+func _condition_label() -> String:
+	return "疲劳"
+
+func _condition_value(p: Dictionary) -> String:
+	return str(p.fatigue)
 
 func _calendar() -> void:
 	_txt(Vector2(155,257),"赛 程     /     青汐高中",24,MINT)

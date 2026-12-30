@@ -4,8 +4,8 @@ extends "res://live.gd"
 const Match = preload("res://simulation/showcase.gd")
 const Profile = preload("res://simulation/preferences.gd")
 # Keep the existing settings file indices independent of the visual order.
-const STORED_TITLES := ["quick","train","challenges","derby","settings","exit","club"]
-const TITLE_ITEMS := ["quick","train","challenges","derby","club","settings","exit"]
+const STORED_TITLES := ["quick","train","challenges","derby","settings","exit","club","tour"]
+const TITLE_ITEMS := ["quick","train","challenges","derby","club","tour","settings","exit"]
 const PAD_NAMES := {JOY_BUTTON_A:"A",JOY_BUTTON_B:"B",JOY_BUTTON_X:"X",JOY_BUTTON_Y:"Y",
 	JOY_BUTTON_DPAD_UP:"↑",JOY_BUTTON_DPAD_DOWN:"↓",JOY_BUTTON_DPAD_LEFT:"←",JOY_BUTTON_DPAD_RIGHT:"→",
 	JOY_BUTTON_LEFT_SHOULDER:"LB",JOY_BUTTON_RIGHT_SHOULDER:"RB",JOY_BUTTON_BACK:"View",JOY_BUTTON_LEFT_STICK:"LS",JOY_BUTTON_RIGHT_STICK:"RS"}
@@ -63,15 +63,17 @@ func _ready() -> void:
 		set_physics_process(false)
 		return
 	get_tree().auto_accept_quit = false
-	var p6c := "--p6c-qa" in args
-	var p6b := "--p6b-qa" in args
-	var p6a := "--p6a-qa" in args
-	var p5 := "--p5-qa" in args
-	qa = p6c or p6b or p6a or p5 or "--p4-qa" in args or "--p4-soak" in args
+	var suite := "p4" if "--p4-soak" in args else ""
+	for phase in ["p6d","p6c","p6b","p6a","p5","p4"]:
+		if "--%s-qa"%phase in args:
+			suite = phase
+			break
+	qa = suite!=""
 	testing = qa
-	profile = Profile.new("res://.p6c-captures/profile.json" if p6c else "res://.p6b-captures/profile.json" if p6b else "res://.p6a-captures/profile.json" if p6a else "res://.p5-captures/profile.json" if p5 else "res://.p4-captures/p4-bench.json" if qa else "")
+	var qa_profile := "res://.%s-captures/"%suite+("p4-bench.json" if suite=="p4" else "profile.json")
+	profile = Profile.new(qa_profile if qa else "")
 	opt = profile.values if qa else profile.load_values()
-	if qa and not p5: opt.replays = false
+	if qa and suite!="p5": opt.replays = false
 	pad = opt.input==1
 	ui.game = self
 	for id in ["AwayLine","HomeLine"]:
@@ -97,7 +99,7 @@ func _ready() -> void:
 	if profile.warning!="":
 		tell(profile.warning)
 	if qa:
-		var probe: Node = load("res://tests/p6c_runtime.gd" if p6c else "res://tests/p6b_runtime.gd" if p6b else "res://tests/p6a_runtime.gd" if p6a else "res://tests/p5_runtime.gd" if p5 else "res://tests/p4_runtime.gd").new()
+		var probe: Node = load("res://tests/%s_runtime.gd"%suite).new()
 		add_child(probe)
 		probe.call_deferred("run",self,"--p4-soak" in args)
 

@@ -136,7 +136,7 @@ func _side_menu() -> void:
 		draw_string_outline(_font,title,"最后一局",HORIZONTAL_ALIGNMENT_LEFT,-1,125,3,PALE)
 		_txt(title,"最后一局",125,PALE)
 		_txt(left+Vector2(3,332),"L A S T    I N N I N G",27,SUN)
-		_list(left+Vector2(0,380),535,64,8,true)
+		_list(left+Vector2(0,364),535,60,7,true)
 		_panel(Rect2(Vector2(right.x-319,bottom-74),Vector2(319,74)),DARK)
 		_txt(Vector2(right.x-296,bottom-28),"青汐高中棒球场    /    晴",23,PALE)
 	else:

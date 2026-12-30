@@ -38,7 +38,7 @@ var new_source := 0
 func _ready() -> void:
 	super()
 	if not profile: return
-	var qa_dir := "res://.p6c-captures/" if "--p6c-qa" in OS.get_cmdline_user_args() else "res://.p6b-captures/" if "--p6b-qa" in OS.get_cmdline_user_args() else "res://.p6a-captures/"
+	var qa_dir := profile.path.get_base_dir()+"/"
 	save_year = Save.new(qa_dir+"season-%d.json"%Time.get_ticks_usec() if qa else "")
 	year = save_year.restore()
 
@@ -101,8 +101,11 @@ func _members() -> Array:
 func members_here() -> Array:
 	return _members().slice(sheet*8,sheet*8+8)
 
+func active_team() -> Year:
+	return year
+
 func bench_here() -> Array:
-	var ids: Array = fixture.eligible if fixture else year.eligible()
+	var ids: Array = fixture.eligible if fixture else active_team().eligible()
 	var rest := []
 	for uid in ids:
 		if uid not in draft and (not fixture or uid not in fixture.unavailable): rest.append(uid)
@@ -179,8 +182,9 @@ func label(id: String) -> String:
 	return super(id)
 
 func value(id: String) -> String:
-	if year:
-		var data := year.d
+	var team := active_team()
+	if team:
+		var data := team.d
 		match id:
 			"album_clip":
 				var count := album_clips().size()
@@ -188,40 +192,41 @@ func value(id: String) -> String:
 			"slot": return ["第一时段","第二时段","第三时段"][slot]
 			"course_type": return Year.COURSES[data.training[slot].type]
 			"line_mode": return "调守位" if switch_roles else "调打序"
-			"skipper": return year.player(data.captain).name
-			"rotation": return year.player(data.rotation[0]).name if data.rotation.size() else "待登记"
+			"skipper": return team.player(data.captain).name
+			"rotation": return team.player(data.rotation[0]).name if data.rotation.size() else "待登记"
 			"goal": return Year.GOALS[data.goal]
-			"focused": return year.player(data.focus_id).name
+			"focused": return team.player(data.focus_id).name
 			"scheme":
 				var idx: int = data.mode
 				if fixture: idx = fixture.pending_mode if fixture.pending_mode>=0 else fixture.scheme
 				return Year.MODES[idx]
 			"speedup": return "加速" if fast else "正常"
-			"gift": return Year.COURSES[year.handover(chosen)]
-			"handover": return year.player(data.partners[chosen].to).name if data.partners.has(chosen) else "陈列柜"
+			"gift": return Year.COURSES[team.handover(chosen)]
+			"handover": return team.player(data.partners[chosen].to).name if data.partners.has(chosen) else "陈列柜"
 	return super(id)
 
 func _cycle(ids: Array, uid: int, by: int) -> int:
 	return ids[posmod(ids.find(uid)+by,ids.size())] if ids.size() else 0
 
 func change(id: String, by: int) -> void:
+	var team := active_team()
 	if not page.begins_with("club_"):
 		super(id,by)
 		return
-	var data := year.d
+	var data := team.d
 	match id:
 		"album_clip":
 			if album_clips().size(): clip_index = posmod(clip_index+by,album_clips().size())
 		"slot": slot = posmod(slot+by,3)
 		"course_type":
 			var group: Dictionary = data.training[slot]
-			_warn(year.plan_type(slot,posmod(group.type+by,10)))
+			_warn(team.plan_type(slot,posmod(group.type+by,10)))
 		"skipper": data.captain = _cycle(data.members,data.captain,by)
 		"rotation":
-			var pitchers := year.pitchers()
-			year.set_rotation(_cycle(pitchers,data.rotation[0] if data.rotation.size() else 0,by))
+			var pitchers := team.pitchers()
+			team.set_rotation(_cycle(pitchers,data.rotation[0] if data.rotation.size() else 0,by))
 		"goal": data.goal = posmod(data.goal+by,3)
-		"focused": data.focus_id = _cycle(year.eligible(),data.focus_id,by)
+		"focused": data.focus_id = _cycle(team.eligible(),data.focus_id,by)
 		"scheme":
 			if fixture:
 				var current := fixture.pending_mode if fixture.pending_mode>=0 else fixture.scheme
@@ -231,14 +236,14 @@ func change(id: String, by: int) -> void:
 		"line_mode": switch_roles = not switch_roles
 		"speedup": fast = not fast
 		"handover","gift":
-			var options := year.mentor_choices(chosen)
+			var options := team.mentor_choices(chosen)
 			var uid: int = data.partners.get(chosen,{}).get("to",0)
-			var kind := year.handover(chosen)
+			var kind := team.handover(chosen)
 			if id=="handover": uid = _cycle(options,uid,by)
 			else: kind = posmod(kind+by,9)
 			if options.size()<2: tell("没有满足共同训练或正式出赛条件的后辈")
 			elif id=="gift" and not uid: tell("先选一名接棒人")
-			else: year.transfer(chosen,uid,kind)
+			else: team.transfer(chosen,uid,kind)
 	ui.queue_redraw()
 
 func _warn(problem: String) -> bool:
@@ -287,8 +292,8 @@ func _edit() -> void:
 	line_index = -1
 	switch_roles = fixture!=null
 	roster_page = 0
-	draft = (fixture.match_state.order[1] if fixture else year.d.order).duplicate()
-	positions = (fixture.roles if fixture else year.d.roles).duplicate()
+	draft = (fixture.match_state.order[1] if fixture else active_team().d.order).duplicate()
+	positions = (fixture.roles if fixture else active_team().d.roles).duplicate()
 	_menu("club_line")
 
 func _line_click(id: String) -> void:
@@ -354,13 +359,16 @@ func _suggest() -> void:
 
 func _new_fixture() -> void:
 	_checkpoint()
+	_begin_fixture(Fixture.new(cards[0].release_point,Players.RELEASE))
+
+func _begin_fixture(game_fixture: Fixture) -> void:
 	mode_name = "match"
 	final_page = {}
 	auto_mark.clear()
-	fixture = Fixture.new(cards[0].release_point,Players.RELEASE)
+	fixture = game_fixture
 	quick = fixture
 	match_game = fixture
-	fixture.open(year,opt)
+	fixture.open(active_team(),opt)
 	park.set_light(opt.light)
 	need_sub = false
 	ground_tip = false
@@ -461,7 +469,7 @@ func choose(id: String) -> void:
 	if not page.begins_with("club_"):
 		super(id)
 		return
-	var d := year.d
+	var d := active_team().d
 	if id.begins_with("person_"):
 		_player_click(int(id.get_slice("_",1)))
 	elif id.begins_with("starter_") or id.begins_with("bench_") and id!="bench_more":
@@ -502,7 +510,7 @@ func choose(id: String) -> void:
 			"clear": d.training[slot].ids.clear()
 			"arrange": _edit()
 			"best":
-				var order := year.best_line(year.eligible())
+				var order := active_team().best_line(active_team().eligible())
 				if not order.has(0):
 					draft = order
 					positions = Year.State.DEFAULT_DEFENSE[1].duplicate()
