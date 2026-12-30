@@ -2,6 +2,7 @@
 ## through the match's umpire. An existing match survives a lesson or a rematch prompt.
 extends "res://live.gd"
 const Match = preload("res://simulation/showcase.gd")
+const BatReview = preload("res://simulation/batting_review.gd")
 const Profile = preload("res://simulation/preferences.gd")
 # Keep the existing settings file indices independent of the visual order.
 const STORED_TITLES := ["quick","train","challenges","derby","settings","exit","club","tour"]
@@ -12,6 +13,7 @@ const PAD_NAMES := {JOY_BUTTON_A:"A",JOY_BUTTON_B:"B",JOY_BUTTON_X:"X",JOY_BUTTO
 const LABELS := {"base1":"一垒","base2":"二垒","base3":"三垒","base4":"本垒","advance":"进垒",
 	"return":"退回","all":"全选","bunt":"短打","focus":"集中","book":"记分簿","power":"强挥",
 	"steal":"盗垒","jump":"飞扑或跳接","awake":"觉醒","alternate":"第二项觉醒","traits":"特长说明","watch":"回放"}
+const REVIEW_ACTIONS := ["other_side","prev_pa","older","newer","next_pa","watch","rehearse","back"]
 const LESSONS := ["听一颗","打一颗","放一颗"]
 const ZONES := ["中路","左侧","右侧","高位","低位"]
 const TRAIN_SPEED := ["原速","0.80 倍","0.65 倍"]
@@ -39,6 +41,8 @@ var lesson := 0
 var misses := 0
 var pass_lesson := false
 var review_index := 0
+var bat_review: BatReview
+var plate_card := []
 var deadline := -1.0
 var delivery := false
 var cards := {}
@@ -46,6 +50,7 @@ var tutorial_from := "title"
 var hint := ""
 var ground_tip := false
 var qa := false
+var trial_probe: Node
 const ParkSound = preload("res://actors/park_sound.gd")
 const Stands = preload("res://actors/stands.gd")
 var ambient: ParkSound
@@ -64,16 +69,20 @@ func _ready() -> void:
 		return
 	get_tree().auto_accept_quit = false
 	var suite := "p4" if "--p4-soak" in args else ""
-	for phase in ["p6d","p6c","p6b","p6a","p5","p4"]:
+	for phase in ["p7a","p6d","p6c","p6b","p6a","p5","p4"]:
 		if "--%s-qa"%phase in args:
 			suite = phase
 			break
-	qa = suite!=""
-	testing = qa
+	testing = suite!=""
+	var trial := not testing and "--p7a-trial" in args
+	qa = testing or trial
 	var qa_profile := "res://.%s-captures/"%suite+("p4-bench.json" if suite=="p4" else "profile.json")
+	if trial:
+		var stamp := "%d-%d"%[Time.get_unix_time_from_system()*1000,OS.get_process_id()]
+		qa_profile = "res://.p7a-captures/trials/"+stamp+"/profile.json"
 	profile = Profile.new(qa_profile if qa else "")
 	opt = profile.values if qa else profile.load_values()
-	if qa and suite!="p5": opt.replays = false
+	if testing and suite!="p5": opt.replays = false
 	pad = opt.input==1
 	ui.game = self
 	for id in ["AwayLine","HomeLine"]:
@@ -98,13 +107,18 @@ func _ready() -> void:
 	_menu("welcome" if opt.first else "title",0 if opt.first else TITLE_ITEMS.find(STORED_TITLES[opt.last]))
 	if profile.warning!="":
 		tell(profile.warning)
-	if qa:
+	if trial or suite=="p7a":
+		trial_probe = load("res://tests/p7a_trial.gd").new()
+		add_child(trial_probe)
+		trial_probe.attach(self,qa_profile.get_base_dir())
+		if trial: tell("试玩记录已开启    ·    临时档，仅在本机保存")
+	if testing:
 		var probe: Node = load("res://tests/%s_runtime.gd"%suite).new()
 		add_child(probe)
 		probe.call_deferred("run",self,"--p4-soak" in args)
 
 func _apply() -> void:
-	if not qa and DisplayServer.get_name()!="headless":
+	if not testing and DisplayServer.get_name()!="headless":
 		var desired := DisplayServer.WINDOW_MODE_FULLSCREEN if opt.display else DisplayServer.WINDOW_MODE_WINDOWED
 		if DisplayServer.window_get_mode()!=desired:
 			DisplayServer.window_set_mode(desired)
@@ -144,7 +158,7 @@ func _menu(which: String, at := 0) -> void:
 	trigger = false
 	if quick:
 		quick.paused = which!=""
-	if which in ["welcome","title","setup","card","training","finish","box","details"]:
+	if which in ["welcome","title","setup","card","training","finish","box","details","bat_review"]:
 		tracking = false
 		for card in cards.values():
 			card.visible = false
@@ -179,7 +193,7 @@ func items() -> Array:
 		"details": return ["rehearse","back"]
 		"drill_end": return ["another","back"]
 		"lesson_result": return ["next_lesson","skip"]
-		"practice_result": return ["more","repeat","end_drill"]
+		"practice_result": return ["repeat","end_drill"] if mode_name=="rehearse" else ["more","repeat","end_drill"]
 	return []
 
 func label(id: String) -> String:
@@ -197,7 +211,7 @@ func label(id: String) -> String:
 		"quit":"回标题","no":"取消","yes":"确认","older":"上一球","newer":"下一球","next_ball":"继续",
 		"next_half":"换边","report":"查看逐局统计","point":"展开转折球","again":"原阵容再战","reverse":"对调先后攻",
 		"rehearse":"练这一球","title":"回标题","another":"再练一组","next_lesson":"继续" if pass_lesson else "再试一次",
-		"more":"下一球","repeat":"原球重投","end_drill":"返回结算" if mode_name=="rehearse" else "结束训练"}
+		"more":"下一球","repeat":"原球重投","end_drill":("回到复盘" if last_mode=="bat_review" else "返回结算") if mode_name=="rehearse" else "结束训练"}
 	return text.get(id,id)
 
 func value(id: String) -> String:
@@ -306,7 +320,7 @@ func choose(id: String) -> void:
 				duel = quick
 				session = quick
 				mode_name = "match"
-				_menu(last_mode)
+				_menu(last_mode,REVIEW_ACTIONS.find("rehearse") if last_mode=="bat_review" else 0)
 			elif quick.group.size()>0:
 				_menu("drill_end")
 			else:
@@ -366,6 +380,8 @@ func _close() -> void:
 	get_tree().quit()
 
 func _title() -> void:
+	bat_review = null
+	plate_card.clear()
 	match_game = null
 	quick = null
 	duel = null
@@ -394,6 +410,7 @@ func _back() -> void:
 		_: _title()
 
 func _new_match() -> void:
+	bat_review = null
 	_save()
 	mode_name = "match"
 	ground_tip = false
@@ -411,8 +428,11 @@ func _drill(name_of_mode: String) -> void:
 func _lesson_pitch(copy: Match.Pitch=null) -> void:
 	quick.prefs = opt.duplicate(true)
 	if mode_name=="rehearse":
-		var before: Dictionary = final_page.sample.before
-		quick.practice_pitch(0 if before.pitcher<10 else 1,0,0,speed,final_page.sample.pitch,-1,before.batter)
+		var moment: Dictionary = final_page.sample
+		if last_mode=="bat_review":
+			moment = match_game.recorded[bat_review.current().entry.pitch-1]
+		var before: Dictionary = moment.before
+		quick.practice_pitch(0 if before.pitcher<10 else 1,0,0,speed,moment.pitch,-1,before.batter)
 	elif mode_name=="lesson":
 		quick.practice_pitch(1,2 if lesson==2 else 0,0,2 if misses>=3 else 0,null,lesson)
 	else:
@@ -420,6 +440,10 @@ func _lesson_pitch(copy: Match.Pitch=null) -> void:
 	_enter_pitch()
 
 func _enter_pitch() -> void:
+	plate_card = []
+	if quick.batting and not quick.exercise:
+		var state := quick.match_state
+		plate_card = quick.ump.book.recent(state.plate,state.side,state.inning)
 	duel = quick
 	session = quick
 	delivery = false

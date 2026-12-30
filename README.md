@@ -1,8 +1,16 @@
 # 最后一局 · 青汐高中棒球场
 
-**P6d 随机征程 · 五站淘汰赛**　Windows PC · Godot 4.7.1 stable · Forward+ / Vulkan
+**P7a 打击复盘 · 开发中**　Windows PC · Godot 4.7.1 stable · Forward+ / Vulkan
 
 双击 [启动球场.cmd](启动球场.cmd)，或在 Godot 打开 [project.godot](project.godot) 后按 **F5**。首启可选三步教学，听一颗、打一颗、放一颗。跳过后可从训练重开。标题选择 **校队生涯** 开始或继续三年生涯，已有的 P6a、P6b 进度可以直接接着玩。想直接上场可选 **快速比赛**，默认青汐高中后攻，林川先投。
+
+## P7a 打击复盘
+
+快速比赛打到终场，选「查看逐局统计 → 打击复盘」。左右键逐球看，上下键选操作，Enter 确认，Esc 返回。可以切换球队、按打席跳转，或点击左侧来球。选「回放」看传跑，选「练这一球」换一种挥棒。练完会对照时差、初速与仰角，返回时保留所选球和原比赛成绩。
+
+![安打后继续进垒被触杀的逐球复盘](docs/p7a/running.jpg)
+
+[完成度评估与后续计划](docs/p7a/assessment.md) · [玩法、数据与复测](docs/p7a/README.md) · [可选的初玩记录](docs/p7a/playtest.md)
 
 ## P6d 五站随机征程
 

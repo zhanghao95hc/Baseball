@@ -1,5 +1,5 @@
 ## P5. All interaction targets use the same 1920 x 1080 viewport as P4.
-extends "res://ui/game.gd"
+extends "res://ui/batting_review.gd"
 const Cases = Match.Situations
 const Skills = Match.Talents
 var scrub := Rect2(244,787,1432,48)

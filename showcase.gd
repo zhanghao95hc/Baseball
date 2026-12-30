@@ -8,6 +8,7 @@ const LABEL := {"challenges":"逆转挑战","derby":"全垒打大赛","features"
 	"replays":"精彩球自动回放","retry":"原题再来","shuffle":"换一种配球","pick":"返回选题",
 	"watch":"回放","derby_start":"开始十球","board":"本地排名","division":"成绩分组","another_ten":"再打十球",
 	"rate":"速度","release":"出手","contact":"接触","touch":"触垒前","return_clip":"返回",
+	"analyze":"打击复盘","other_side":"切换球队","prev_pa":"上一打席","next_pa":"下一打席",
 	"review_call":"查看判定","skip_cut":"继续","step_ball":"下一球"}
 var records: Records
 var chapter := 0
@@ -60,7 +61,8 @@ func items() -> Array:
 		"history":
 			return ["older","newer","watch","guide","back"] if quick and quick.recorded.size() else ["back"]
 		"details": return ["rehearse","watch","back"]
-		"box": return ["point","again","reverse","rehearse","watch","title"]
+		"box": return ["point","analyze","again","reverse","rehearse","watch","title"]
+		"bat_review": return REVIEW_ACTIONS
 		"pause":
 			if mode_name=="derby": return ["resume","settings","restart","quit"]
 			if quick and quick.chapter>=0: return ["resume","settings","history","restart","quit"]
@@ -164,6 +166,21 @@ func _activate(which: String) -> void:
 		_cut(which)
 
 func choose(id: String) -> void:
+	if page=="box" and id=="analyze":
+		if not bat_review:
+			bat_review = BatReview.new(quick.ump.book,quick.recorded,quick.player_side)
+		_menu("bat_review",REVIEW_ACTIONS.find("newer"))
+		return
+	if page=="bat_review" and id not in ["rehearse","watch","back"]:
+		if id=="other_side":
+			bat_review.side = 1-bat_review.side
+		elif id.begins_with("pitch_row_"):
+			bat_review.selection[bat_review.side] = int(id.trim_prefix("pitch_row_"))
+			cursor = REVIEW_ACTIONS.find("newer")
+		elif id in ["older","newer","prev_pa","next_pa"]:
+			bat_review.move(-1 if id in ["older","prev_pa"] else 1,id in ["prev_pa","next_pa"])
+		ui.queue_redraw()
+		return
 	if page=="special_keys" and LABELS.has(id):
 		change(id,1)
 		return
@@ -235,6 +252,7 @@ func choose(id: String) -> void:
 
 func _back() -> void:
 	match page:
+		"bat_review": _menu("box",1)
 		"traits": _menu("")
 		"cut": _menu("")
 		"replay": _exit_clip()
@@ -288,7 +306,8 @@ func _suspend() -> void:
 func watch(automatic := false) -> void:
 	if not quick or quick.recorded.is_empty() or page=="replay": return
 	var moment: Dictionary = quick.recorded.back()
-	if page=="history": moment = quick.recorded[review_index]
+	if page=="bat_review": moment = quick.recorded[bat_review.current().entry.pitch-1]
+	elif page=="history": moment = quick.recorded[review_index]
 	elif page in ["box","details","club_report"]: moment = final_page.sample
 	if not moment.has("tape"): return
 	_play_tape(moment.tape,automatic)
@@ -417,7 +436,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 	var joy := ev is InputEventJoypadButton
 	if (joy or (ev is InputEventKey and not ev.echo)) and ev.pressed and capture=="":
 		var code: int = ev.button_index if joy else ev.keycode
-		if page in ["pitch_result","history","box","details","stage_end"] and code==profile.code("watch",joy):
+		if page in ["pitch_result","history","box","details","bat_review","stage_end"] and code==profile.code("watch",joy):
 			pad = joy
 			watch()
 			return
@@ -442,6 +461,10 @@ func _unhandled_input(ev: InputEvent) -> void:
 	super(ev)
 
 func act(cmd: String) -> void:
+	if page=="bat_review" and cmd in ["left","right"]:
+		bat_review.move(-1 if cmd=="left" else 1)
+		ui.queue_redraw()
+		return
 	if page=="" and quick.batting and (quick.live.steal_play or quick.derby) and (cmd.begins_with("base") or cmd in ["all","return","advance"]):
 		return
 	if page=="replay" and cmd in ["left","right"]:

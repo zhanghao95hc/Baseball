@@ -2,9 +2,9 @@
 
 设计依据为 [GDD v1.0](GDD.md)，记录起点为 2026-12-29。本文件只记录实际状态。阶段范围和验收条件见 [H6](GDD.md#h6)。
 
-**当前进度**　[P6d 五站随机征程](docs/p6d/README.md) 已在本地接入[启动球场](启动球场.cmd)，主场景跑通落败、新一轮和五站夺冠。R13、T14、赛间保存与校队档隔离通过。未做真人连续五站、实体手柄或长期平衡验证。
+**当前进度**　[H6](GDD.md#h6) 的最后一项 P6d 已推送。当前本地开展 [P7a 打击复盘](docs/p7a/README.md)。[逐章评估和后续计划](docs/p7a/assessment.md)区分可玩路径、自动验证与玩家验收。P7 为建议工作顺序，未改动 GDD v1.0。
 
-**已推送的阶段基线**　P6c 对应 [856852e2e55be35371abc4e4b4925bffb36660cf](https://github.com/zhanghao95hc/Baseball/commit/856852e2e55be35371abc4e4b4925bffb36660cf)，已用 `git ls-remote` 核对远端 main 和本地 HEAD 一致。P6b 对应 [0edfd34fd570c04d90af0bb7fb630824e13250b4](https://github.com/zhanghao95hc/Baseball/commit/0edfd34fd570c04d90af0bb7fb630824e13250b4)，推送后已用 `git ls-remote` 核对远端 main 和本地 HEAD 一致。P6a 对应 [4831bd280ac6e5d6019b23136b7e32374ae46e3b](https://github.com/zhanghao95hc/Baseball/commit/4831bd280ac6e5d6019b23136b7e32374ae46e3b)，推送后已用 `git ls-remote` 核对远端 main。P5 对应 [6f9b498548f8692e6dbb24376ba5e244c2af84cf](https://github.com/zhanghao95hc/Baseball/commit/6f9b498548f8692e6dbb24376ba5e244c2af84cf)，推送时已核对 origin/main 和本地 HEAD 一致。P4 对应 [aa2a8165d251a3d910b96a348f6e2776780f1aaa](https://github.com/zhanghao95hc/Baseball/commit/aa2a8165d251a3d910b96a348f6e2776780f1aaa)，推送后已核对远端 main。P3 对应 [ebc326da2e866bca7d71378b0dd926b09517d562](https://github.com/zhanghao95hc/Baseball/commit/ebc326da2e866bca7d71378b0dd926b09517d562)，推送后通过 `git ls-remote origin refs/heads/main` 核对。可单独[启动攻防](启动攻防.cmd)、[查看判例](查看判例.cmd)或[观看 P3 实机预览](output/p3/Qingxi-P3.mp4)。
+**已推送的阶段基线**　P6d 对应 [288a68bc132d5ff0104db7a60666e1685fb62e53](https://github.com/zhanghao95hc/Baseball/commit/288a68bc132d5ff0104db7a60666e1685fb62e53)，常规快进推送后已用 `git ls-remote` 核对 origin/main 和本地 HEAD 一致。P6c 对应 [856852e2e55be35371abc4e4b4925bffb36660cf](https://github.com/zhanghao95hc/Baseball/commit/856852e2e55be35371abc4e4b4925bffb36660cf)，已用 `git ls-remote` 核对远端 main 和本地 HEAD 一致。P6b 对应 [0edfd34fd570c04d90af0bb7fb630824e13250b4](https://github.com/zhanghao95hc/Baseball/commit/0edfd34fd570c04d90af0bb7fb630824e13250b4)，推送后已用 `git ls-remote` 核对远端 main 和本地 HEAD 一致。P6a 对应 [4831bd280ac6e5d6019b23136b7e32374ae46e3b](https://github.com/zhanghao95hc/Baseball/commit/4831bd280ac6e5d6019b23136b7e32374ae46e3b)，推送后已用 `git ls-remote` 核对远端 main。P5 对应 [6f9b498548f8692e6dbb24376ba5e244c2af84cf](https://github.com/zhanghao95hc/Baseball/commit/6f9b498548f8692e6dbb24376ba5e244c2af84cf)，推送时已核对 origin/main 和本地 HEAD 一致。P4 对应 [aa2a8165d251a3d910b96a348f6e2776780f1aaa](https://github.com/zhanghao95hc/Baseball/commit/aa2a8165d251a3d910b96a348f6e2776780f1aaa)，推送后已核对远端 main。P3 对应 [ebc326da2e866bca7d71378b0dd926b09517d562](https://github.com/zhanghao95hc/Baseball/commit/ebc326da2e866bca7d71378b0dd926b09517d562)，推送后通过 `git ls-remote origin refs/heads/main` 核对。可单独[启动攻防](启动攻防.cmd)、[查看判例](查看判例.cmd)或[观看 P3 实机预览](output/p3/Qingxi-P3.mp4)。
 
 | 阶段 | 对照章节 | 首批检查 | 实施状态 |
 | --- | --- | --- | --- |
@@ -18,6 +18,7 @@
 | P6b 三年 | [F1 至 F4](GDD.md#f1)、[H2](GDD.md#h2) | T12、T13，72 回合与存档恢复 | [三年生涯与实机记录](docs/p6b/README.md)，三年首轮出局、自动补招、结局和迁移通过 |
 | P6c 内容 | [E3](GDD.md#e3)、[F4](GDD.md#f4) | 角色分支、赛事阵容、毕业档案 | [内容与实机记录](docs/p6c/README.md)，六人回信、两项赛事、三届名单、夺冠及落败分支检查通过 |
 | P6d 远征 | [F6](GDD.md#f6) | T14，五站奖励与下一轮隔离 | [五站玩法与实机记录](docs/p6d/README.md)，第二站落败、五战全胜、重启与重新组队通过 |
+| P7a 本地开发 | [A3](GDD.md#a3)、[B2–B3](GDD.md#b2)、[C6](GDD.md#c6)、F6、G1、H2、H5 | 本打席卡、逐球复盘、原球重练、基线复测 | [玩法与验证](docs/p7a/README.md)。[真人试玩](docs/p7a/playtest.md)待测 |
 
 ## 检查记录
 
@@ -56,6 +57,9 @@
 | 2026-12-30 | P6d · C5、C6、E1、R13 | [4,151 项模拟检查](docs/p6d/simulation.json)包括三局快赛平手终场、征程延长、第三出局前代打与换防。四下二垒分别为留场的宫泽和接替投手的小野，未消耗额外投球或打席。另用 60 轮固定赛果覆盖 22 支对手、240 次奖励 | R13 使用真实裁判与固定接杀事件。组队、奖励覆盖数来自固定赛果 |
 | 2026-12-30 | P6d · F6、G1 | [启动入口 316 项](docs/p6d/runtime.json)，8 场共 1,014 球，包含[二站落败](docs/p6d/loss.jpg)、[分岔录像](docs/p6d/video_alt.jpg)、[第 16 局夺冠](docs/p6d/crown.jpg)和[图鉴](docs/p6d/book.jpg)。P6a、P6c 共享界面图形回归分别通过 352 和 342 项 | 固定种子，主场景自动输入，逐球自动比赛。手动进入投球及临场换人页，未人工打完五场 |
 | 2026-12-30 | P6d · H2、T14 | [退出前](docs/p6d/before_restart.json)和[重启后](docs/p6d/restart.json)的奖励种子、三项候选和体力相同。夏野击球 49 → 55，重读未叠加，出局后新一轮回到 49。征程前后校队自动档 SHA-256 相同 | 独立临时存档。断写、主备损坏、未知版本均为模拟用例，未物理断电 |
+| 2026-12-30 | P7a · A3、B2、B3、C6、F6、G1、H2 | [模拟 2,240 项](docs/p7a/simulation.json)通过。[启动器图形运行 178 项](docs/p7a/runtime.json)通过，23 球打满三局。核对打席卡、两侧逐球回放、原参与者和轨迹、对照重练、光标及随机流、再战重置。复跑 P2 规则 461 项、P4 模拟 73 和窗口 366 项、P5 模拟 560 和窗口 146 项，另核对[校队与征程图形回归](docs/p7a/regression.json) 352 和 316 项 | 实机使用视口事件和模拟手柄。未复跑三年、全迁移和征程跨进程恢复 |
+| 2026-12-30 | P7a · D3–D5、H5 自动赛 | 复跑[两组千场](docs/p4/series.csv)，111,750 球均合法终场，按种子、镜像标志逐场对齐原样本。镜像排除平局先攻胜率 48.37%。[60 对单变量实验](docs/p7a/comparison.json)仅测试时强挥上移 12 毫米，平局 43 变 42，未采纳 | 校际 733 场、镜像 839 场全场无分。仍要按得点圈、进垒选择和传回时差分析 |
+| 2026-12-30 | P7a · G4、H5 运行与初玩 | [10 分钟](docs/p7a/endurance.json) 1080p、RTX 4070 SUPER、71,999 帧，P95 9.021 ms、P99 9.443 ms，换边峰值 30.012 ms，重开 10 次。可选[临时试玩](docs/p7a/playtest.md)验证档案隔离、暂停计时、终场一次写入和正常退出 | 使用 Dummy 音频驱动进行性能测试。强制限帧退出出现音频对象警告，正常确认退出未复现。6 名初玩者、实体手柄与低配待测 |
 
 ## 偏差与后续更新
 
@@ -76,3 +80,5 @@ P6b 继续使用同一裁判和年度对手模板。三年结局优先引用真�
 P6c 按 E3、F4 采用已确认的比赛事实。首次回信完成角色首段故事，回信选择影响对白，生涯觉醒仍受本人、时机与每场次数限制。对手轮换覆盖九名先发及逐年接班，未实现对方板凳换人或其他学校间的比赛模拟。早期档案无当场名单、投球观察或练习录像时不补写。未验证真人完整三年、自然夺冠与实体手柄。以上为 P6c 阶段状态。
 
 P6d 使用青汐后攻，队长可选林川、夏野或风间。三项示例奖励之外，补入起跑训练与长传训练，保证同名上限下仍可三选一。提前看录像先取历次交手数据，首次交手显示标明来源的 36 球季前模拟练投。中途退出未完成的比赛会恢复到该站赛前，图鉴和战绩跨轮保留。验收种子经过筛选，不能推断胜率和平均时长。GDD v1.0 未改写。
+
+P7a 在现有 H6 之后先补 C6 与 G1 的逐球反馈，沿用 A3 和 H2 的原球重练与内存边界。复盘仰角 35° 只用于描述样本。AI 强挥抬高准星只存在于测试子类，正式投打参数和判罚未改。按[逐章评估](docs/p7a/assessment.md)下一步优先测得点圈跑者与回传，再安排初玩、实体设备和长线验收。P7 各编号为后续工作建议，未改写 GDD。

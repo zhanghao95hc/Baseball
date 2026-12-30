@@ -1,0 +1,36 @@
+[
+    {
+        "raised_mm":  0,
+        "games":  60,
+        "ties":  43,
+        "away":  11,
+        "home":  15,
+        "pitches":  3474,
+        "pa":  1295,
+        "contact":  1294,
+        "high":  313,
+        "highCaught":  307,
+        "hits":  280,
+        "hitAndOut":  20,
+        "rispPA":  180,
+        "rispHits":  40,
+        "rispRuns":  20
+    },
+    {
+        "raised_mm":  12,
+        "games":  60,
+        "ties":  42,
+        "away":  14,
+        "home":  14,
+        "pitches":  3447,
+        "pa":  1291,
+        "contact":  1291,
+        "high":  200,
+        "highCaught":  194,
+        "hits":  303,
+        "hitAndOut":  28,
+        "rispPA":  203,
+        "rispHits":  51,
+        "rispRuns":  25
+    }
+]

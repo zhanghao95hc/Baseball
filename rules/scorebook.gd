@@ -61,6 +61,17 @@ func history(plate := 0, pitcher := 0) -> Array:
 			rows.append(entry.duplicate(true))
 	return rows
 
+# Recent calls at the current batting turn only. Do not carry over a
+# tailed-off plate appearance after a steal ends the previous half.
+func recent(plate: int, side: int, inning: int, limit := 3) -> Array:
+	var rows := []
+	for index in range(_entries.size()-1,-1,-1):
+		var e: Dictionary = _entries[index]
+		if rows.size()>=limit or e.plate!=plate or e.side!=side or e.before.inning!=inning:
+			break
+		rows.push_front(e.duplicate(true))
+	return rows
+
 func turning_point() -> Dictionary:
 	if _entries.is_empty():
 		return {}

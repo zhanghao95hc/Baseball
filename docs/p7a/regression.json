@@ -1,0 +1,77 @@
+{
+  "p4_simulation": {
+    "engine": "4.7.1-stable (official)",
+    "checks": 73,
+    "failures": []
+  },
+  "p4_runtime": {
+    "engine": "4.7.1-stable (official)",
+    "gpu": "NVIDIA GeForce RTX 4070 SUPER",
+    "checks": 366,
+    "errors": [],
+    "frames": 31
+  },
+  "p5_simulation": {
+    "engine": "4.7.1-stable (official)",
+    "checks": 560,
+    "errors": []
+  },
+  "p5_runtime": {
+    "engine": "4.7.1-stable (official)",
+    "gpu": "NVIDIA GeForce RTX 4070 SUPER",
+    "checks": 146,
+    "errors": [],
+    "frames": 38
+  },
+  "p6a_runtime": {
+    "engine": "4.7.1-stable (official)",
+    "gpu": "NVIDIA GeForce RTX 4070 SUPER",
+    "checks": 352,
+    "errors": [],
+    "frames": 30
+  },
+  "p6d_runtime": {
+    "engine": "4.7.1-stable (official)",
+    "gpu": "NVIDIA GeForce RTX 4070 SUPER",
+    "checks": 316,
+    "errors": [],
+    "frames": 19
+  },
+  "H5": {
+    "identical_to_p4_by_seed_and_mirror": true,
+    "series": [
+      {
+        "mirror": 0,
+        "games": 1000,
+        "ties": 744,
+        "awayWins": 126,
+        "homeWins": 130,
+        "awayPctExcludingTies": 49.22,
+        "pitches": 56925,
+        "pa": 21263,
+        "pitchesPerPA": 2.677,
+        "foulPct": 1.07,
+        "chasePct": 4.69,
+        "failures": 0,
+        "scoreless": 733,
+        "runs": 395
+      },
+      {
+        "mirror": 1,
+        "games": 1000,
+        "ties": 847,
+        "awayWins": 74,
+        "homeWins": 79,
+        "awayPctExcludingTies": 48.37,
+        "pitches": 54825,
+        "pa": 20623,
+        "pitchesPerPA": 2.658,
+        "foulPct": 1.02,
+        "chasePct": 4.54,
+        "failures": 0,
+        "scoreless": 839,
+        "runs": 204
+      }
+    ]
+  }
+}

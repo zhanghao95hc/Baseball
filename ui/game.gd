@@ -1,4 +1,5 @@
 extends "res://ui/live.gd"
+const BatInfo = preload("res://simulation/batting_review.gd")
 const Match = preload("res://simulation/showcase.gd")
 const NIGHT := Color("072331")
 const DEEP := Color("0b3440")
@@ -410,8 +411,8 @@ func _box_score() -> void:
 	var e: Dictionary = f.turn
 	_type(p+Vector2(279,498),_headline(e),30,PALE,false,1230)
 	_type(p+Vector2(64,581),_detail(e),24,MINT,false,1450)
-	_txt(p+Vector2(63,647),"练习会使用原球路，练习成绩单独记录。",22,SUB)
-	_row(842,256 if game.items().size()>5 else 287,71)
+	_txt(p+Vector2(63,647),"打击复盘可以逐球查看两队表现，选择任意一球回放或重练。",22,SUB)
+	_row(842,207 if game.items().size()==7 else 256,71)
 
 func _headline(e: Dictionary) -> String:
 	return "%d 局%s    第 %d 球     %s  对  %s     %s"%[e.before.inning,"上" if e.side==0 else "下",e.pitch,e.pitcher_name,e.batter_name,CALL.get(e.call,e.call)]
@@ -440,7 +441,7 @@ func _records() -> void:
 		var c := p+Vector2(274,438)
 		_plate_map(c,294)
 		_marker(_dot(c,e.location,294,1),GOLD,10)
-		_txt(c+Vector2(0,143),"实际过板点",21,SUB,true)
+		_txt(c+Vector2(0,143),"过板点    ·    "+BatInfo.ACTION.get(e.action,"—"),21,SUB,true)
 		for side in 2:
 			var st: Dictionary = e.before if side==0 else e.after
 			var at := p+Vector2(706+side*405,427)
